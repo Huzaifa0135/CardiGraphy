@@ -12,8 +12,8 @@ Mark a task done only when verified (build/tests/visual/GitHub state).
       rotate, replay) + templates/studio/guest/tokens preview sections
 - [ ] Responsive phone/desktop, no overflow (visual check) — Day 1: rendered HTML verified locally; screenshot check blocked in build environment, visual verification pending huzaifa/Day 6 QA
 - [x] Build, typecheck and tests pass
-- [ ] Branch pushed, PR to main created; merged only if checks pass and
-      GitHub shows mergeable
+- [x] Branch pushed (commit 54bfb69), PR to main created; merged only if
+      checks pass and GitHub shows mergeable
 
 ## Day 2 — Fri 25 Dec · feat/day2-templates-studio
 - [ ] Template gallery: wedding, birthday, Eid, greeting, business/logo
@@ -54,5 +54,8 @@ Mark a task done only when verified (build/tests/visual/GitHub state).
 ## Day 7 — Wed 30 Dec · feat/day7-completion
 - [ ] Final acceptance check against every spec criterion
 - [ ] README setup/run instructions, deployment configuration
-- [ ] Final PR, completion report 8 PM, final push before 11:59 PM
+- [ ] Final PR merged into main; all daily PRs merged, merged branches
+      cleaned up, clean complete project verified on main with no
+      unmerged day branches left
+- [ ] Completion report 8 PM, final push before 11:59 PM
 - [ ] huzaifa tests completed version; feedback fixes via branch/PR flow

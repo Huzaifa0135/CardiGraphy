@@ -33,7 +33,10 @@
 Build + typecheck + tests, visual check at phone and desktop widths against
 the approved test-space checklist, PR created same day, merge only when
 checks pass and GitHub shows mergeable, report 8:00 PM PKT, push before
-11:59 PM PKT.
+11:59 PM PKT. Daily PRs merge only after checks pass; at the end (Day 7)
+all PRs are merged into `main`, merged branches are cleaned up, and the
+clean complete project is verified on `main` with no unmerged day branches
+left behind.
 
 ## Honest scope note
 One week completes the working product as a deployable web app. Real online

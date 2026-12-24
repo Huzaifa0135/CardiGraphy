@@ -30,5 +30,8 @@ soft music, drag to rotate the opened card.
    install and no guest account. Lite mode for low-end phones/slow internet.
 5. **Daily delivery.** One branch per day, PR the same day, merge only after
    checks pass, daily report at 8:00 PM PKT, push before 11:59 PM PKT.
+   At the end (Day 7) all PRs are merged into `main`, merged branches are
+   cleaned up, and a clean, complete project is verified on `main` with no
+   unmerged day branches left behind (huzaifa, 24 Dec 2026).
 6. **Monetization order.** Free service first, then token-based usage, then
    weekly / monthly / yearly token purchase plans for a small amount.
