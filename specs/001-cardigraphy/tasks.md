@@ -1,0 +1,61 @@
+# Tasks — CardiGraphy 7-Day Build
+
+Mark a task done only when verified (build/tests/visual/GitHub state).
+
+## Day 1 — Thu 24 Dec · feat/day1-sdd-foundation
+- [x] GitHub write access checked (branch created on Huzaifa0135/CardiGraphy)
+- [x] SDD specs: constitution, spec, plan, tasks with acceptance criteria
+- [x] Next.js + TypeScript + Tailwind scaffold (App Router)
+- [x] Sage/ivory/gold design tokens, elegant serif type
+- [x] Home page: closed-envelope opening hero (tap anywhere, seal breaks,
+      3D flap, arch card rises/unfolds, petals, soft music toggle, drag
+      rotate, replay) + templates/studio/guest/tokens preview sections
+- [ ] Responsive phone/desktop, no overflow (visual check) — Day 1: rendered HTML verified locally; screenshot check blocked in build environment, visual verification pending huzaifa/Day 6 QA
+- [x] Build, typecheck and tests pass
+- [x] Branch pushed (commit 54bfb69), PR to main created; merged only if
+      checks pass and GitHub shows mergeable
+
+## Day 2 — Fri 25 Dec · feat/day2-templates-studio
+- [ ] Template gallery: wedding, birthday, Eid, greeting, business/logo
+- [ ] Studio editor: names, wording, date, time, venue, guest, photo,
+      fonts, colors, theme/scene
+- [ ] Manual soft-music upload with preview/remove + built-in soft tunes
+- [ ] Save drafts, mobile/desktop preview
+- [ ] Build/tests/visual pass, PR, report 8 PM, push before 11:59 PM
+
+## Day 3 — Sat 26 Dec · feat/day3-guest-experience
+- [ ] Guest link: closed envelope → tap anywhere → full opening sequence
+- [ ] Botanical arch scene, petals, light sweep, drag-to-rotate 3D card
+- [ ] Music starts on tap, mute control, playing indicator
+- [ ] Story, countdown, events/functions, maps/directions, add-to-calendar
+- [ ] Build/tests/visual pass, PR, report 8 PM, push before 11:59 PM
+
+## Day 4 — Sun 27 Dec · feat/day4-rsvp-qr-urdu
+- [ ] RSVP form + owner headcount/dashboard + export
+- [ ] QR pass and QR opening the card link
+- [ ] Personal guest link greeted by name
+- [ ] Urdu/English mode, mistake checker, lite mode
+- [ ] Build/tests/visual pass, PR, report 8 PM, push before 11:59 PM
+
+## Day 5 — Mon 28 Dec · feat/day5-ai-tokens-plans
+- [ ] AI prompt-to-card producing an editable card
+- [ ] Four design variations
+- [ ] Free tokens, token costs before premium actions, token wallet
+- [ ] Weekly/monthly/yearly token plans page (prices: huzaifa's decision)
+- [ ] Publish/share card link
+- [ ] Build/tests/visual pass, PR, report 8 PM, push before 11:59 PM
+
+## Day 6 — Tue 29 Dec · feat/day6-polish-qa
+- [ ] Responsive check phone/tablet/desktop, animation timing polish
+- [ ] Accessibility, image optimization, performance
+- [ ] Full test pass and bug fixes
+- [ ] PR, report 8 PM, push before 11:59 PM
+
+## Day 7 — Wed 30 Dec · feat/day7-completion
+- [ ] Final acceptance check against every spec criterion
+- [ ] README setup/run instructions, deployment configuration
+- [ ] Final PR merged into main; all daily PRs merged, merged branches
+      cleaned up, clean complete project verified on main with no
+      unmerged day branches left
+- [ ] Completion report 8 PM, final push before 11:59 PM
+- [ ] huzaifa tests completed version; feedback fixes via branch/PR flow

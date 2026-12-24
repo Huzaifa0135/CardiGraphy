@@ -1,0 +1,169 @@
+import EnvelopeHero from "@/components/EnvelopeHero";
+
+const TEMPLATES = [
+  { name: "Botanical Arch 3D", type: "Wedding", note: "Sealed envelope, arch scene, petals and soft music." },
+  { name: "Golden Lantern", type: "Eid", note: "Lantern glow opening with Urdu and English wording." },
+  { name: "Balloon Rise", type: "Birthday", note: "Balloons lift the card open with a happy tune." },
+  { name: "Rose Letter", type: "Greeting", note: "A folded letter that unfolds like real paper." },
+  { name: "Monogram Card", type: "Business / Logo", note: "Your logo, QR opening the card link, clean motion." },
+  { name: "Mehndi Garden", type: "Mehndi", note: "Colourful garden scene for Mehndi and Dholki nights." },
+];
+
+const FEATURES = [
+  {
+    title: "Studio editor",
+    text: "Names, wording, date, time, venue, guest, photo, fonts and colours — edited live, saved as drafts, previewed on phone and desktop.",
+  },
+  {
+    title: "Your own soft music",
+    text: "Upload your music file or choose a built-in soft tune. It starts when your guest taps the envelope, with a mute control.",
+  },
+  {
+    title: "Guest page",
+    text: "Story, countdown, every function, maps and directions, add-to-calendar — all inside the one link you send on WhatsApp.",
+  },
+  {
+    title: "RSVP and QR pass",
+    text: "Guests reply coming or not, with number of people and a dua. You see the headcount, and a QR pass checks entry.",
+  },
+  {
+    title: "Urdu and English",
+    text: "Correct Urdu shaping with Urdu, Roman Urdu and English versions, plus a mistake checker for dates and spelling.",
+  },
+  {
+    title: "AI prompt and variations",
+    text: "Describe your card and get an editable design from approved templates, with four variations to choose from.",
+  },
+];
+
+const PLANS = [
+  {
+    name: "Free",
+    text: "Start free: create, edit and preview cards with free tokens and basic templates.",
+  },
+  {
+    name: "Tokens",
+    text: "Spend tokens only on premium actions — publish a 3D card, AI design, RSVP + QR, HD export. Cost is shown before you spend.",
+  },
+  {
+    name: "Weekly · Monthly · Yearly",
+    text: "Buy token plans for a small amount: a week for one event, a month for designers, a year for shops and businesses.",
+  },
+];
+
+export default function Home() {
+  return (
+    <main className="min-h-screen">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
+        <p className="font-serif text-2xl font-semibold text-sage-deep">
+          Cardi<span className="text-gold">Graphy</span>
+        </p>
+        <nav className="hidden gap-7 text-sm font-medium text-ink/75 sm:flex">
+          <a href="#templates" className="hover:text-sage-deep">Templates</a>
+          <a href="#features" className="hover:text-sage-deep">Features</a>
+          <a href="#plans" className="hover:text-sage-deep">Tokens &amp; plans</a>
+        </nav>
+        <a
+          href="#templates"
+          className="rounded-full bg-sage-deep px-4 py-2 text-sm font-semibold text-ivory transition hover:bg-sage"
+        >
+          Create a card
+        </a>
+      </header>
+
+      <section className="mx-auto w-full max-w-6xl px-5 pb-10 pt-4 text-center sm:pt-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-deep">
+          3D motion cards for every occasion
+        </p>
+        <h1 className="mx-auto mt-4 max-w-3xl font-serif text-4xl leading-tight text-sage-deep sm:text-5xl">
+          Send a card that opens
+          <span className="italic text-gold"> like a real card</span>
+        </h1>
+        <p className="mx-auto mt-4 max-w-2xl text-base text-ink/75">
+          CardiGraphy creates a 3D motion card of any type — wedding, birthday,
+          Eid, greeting or business. Your guest opens one link, taps the sealed
+          envelope, and the card unfolds with music. Try it:
+        </p>
+        <div className="mt-12">
+          <EnvelopeHero />
+        </div>
+      </section>
+
+      <section id="templates" className="bg-sage-paper/60 py-16">
+        <div className="mx-auto w-full max-w-6xl px-5">
+          <h2 className="text-center font-serif text-3xl text-sage-deep">
+            Templates for any card type
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-center text-sm text-ink/70">
+            Every template opens with its own animated 3D scene. Pick one,
+            make it yours in the studio, and share the link.
+          </p>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {TEMPLATES.map((t) => (
+              <article
+                key={t.name}
+                className="rounded-3xl border border-gold/30 bg-ivory p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+              >
+                <div className="mx-auto h-28 w-24 rounded-t-full border border-gold/50 bg-gradient-to-b from-sage-soft/60 to-cream" />
+                <p className="mt-5 text-center text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-gold-deep">
+                  {t.type}
+                </p>
+                <h3 className="mt-1 text-center font-serif text-xl text-sage-deep">
+                  {t.name}
+                </h3>
+                <p className="mt-2 text-center text-sm text-ink/70">{t.note}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="features" className="py-16">
+        <div className="mx-auto w-full max-w-6xl px-5">
+          <h2 className="text-center font-serif text-3xl text-sage-deep">
+            Everything inside one link
+          </h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <article
+                key={f.title}
+                className="rounded-3xl border border-sage/25 bg-white/60 p-6"
+              >
+                <h3 className="font-serif text-lg text-sage-deep">{f.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink/72">{f.text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="plans" className="bg-sage-deep py-16 text-ivory">
+        <div className="mx-auto w-full max-w-6xl px-5">
+          <h2 className="text-center font-serif text-3xl">
+            Free first, then simple tokens
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-center text-sm text-ivory/80">
+            No heavy subscription for a one-time card. Start free, use tokens
+            for premium actions, and choose a small weekly, monthly or yearly
+            token plan when you need more.
+          </p>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {PLANS.map((p) => (
+              <article
+                key={p.name}
+                className="rounded-3xl border border-gold-light/40 bg-white/5 p-6"
+              >
+                <h3 className="font-serif text-xl text-gold-light">{p.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ivory/85">{p.text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="py-8 text-center text-xs text-ink/60">
+        CardiGraphy — a 3D motion card of any type, shared by one link.
+      </footer>
+    </main>
+  );
+}
