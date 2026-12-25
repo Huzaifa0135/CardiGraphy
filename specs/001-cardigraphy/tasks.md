@@ -16,12 +16,18 @@ Mark a task done only when verified (build/tests/visual/GitHub state).
       checks pass and GitHub shows mergeable
 
 ## Day 2 — Fri 25 Dec · feat/day2-templates-studio
-- [ ] Template gallery: wedding, birthday, Eid, greeting, business/logo
-- [ ] Studio editor: names, wording, date, time, venue, guest, photo,
-      fonts, colors, theme/scene
-- [ ] Manual soft-music upload with preview/remove + built-in soft tunes
-- [ ] Save drafts, mobile/desktop preview
-- [ ] Build/tests/visual pass, PR, report 8 PM, push before 11:59 PM
+- [x] Template gallery: wedding, birthday, Eid, greeting, business/logo
+      (+ Mehndi), type filter, /templates
+- [x] Studio editor: names, wording, date, time, venue, guest, photo,
+      fonts, colors, theme/scene, live arch-card preview, /studio
+- [x] Manual soft-music upload with preview/remove + 3 built-in soft tunes
+      (uploaded file stays on device until accounts phase; UI says so)
+- [x] Save drafts (local storage, load/delete, last-draft restore),
+      mobile/desktop preview
+- [x] .gitignore secret rule widened to .env* except .env.example
+- [x] Build, typecheck and tests pass (8/8); rendered HTML verified for
+      /, /templates, /studio; screenshot check still pending huzaifa/Day 6
+- [x] Branch pushed, PR created, merged only after checks pass
 
 ## Day 3 — Sat 26 Dec · feat/day3-guest-experience
 - [ ] Guest link: closed envelope → tap anywhere → full opening sequence

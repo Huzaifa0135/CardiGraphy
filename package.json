@@ -20,7 +20,7 @@
     "build": "next build",
     "dev": "next dev",
     "start": "next start",
-    "test": "node --test tests/day1.test.mjs",
+    "test": "node --test tests/day1.test.mjs tests/day2.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "version": "0.1.0"

@@ -1,0 +1,487 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import CardPreview from "@/components/CardPreview";
+import {
+  BUILT_IN_TUNES,
+  DRAFTS_KEY,
+  FONTS,
+  LAST_DRAFT_KEY,
+  PALETTES,
+  SCENES,
+  TEMPLATES,
+  draftFromTemplate,
+  type CardDraft,
+} from "@/lib/templates";
+
+function loadDrafts(): CardDraft[] {
+  try {
+    const raw = window.localStorage.getItem(DRAFTS_KEY);
+    return raw ? (JSON.parse(raw) as CardDraft[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+const inputClass =
+  "w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-sm text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/30";
+const labelClass = "block text-xs font-semibold uppercase tracking-wider text-sage-deep";
+
+export default function StudioEditor() {
+  const searchParams = useSearchParams();
+  const templateId = searchParams.get("template");
+
+  const [draft, setDraft] = useState<CardDraft>(() =>
+    draftFromTemplate(
+      TEMPLATES.find((t) => t.id === templateId) ?? TEMPLATES[0],
+    ),
+  );
+  const [drafts, setDrafts] = useState<CardDraft[]>([]);
+  const [previewMode, setPreviewMode] = useState<"mobile" | "desktop">("mobile");
+  const [message, setMessage] = useState("");
+  const [musicUrl, setMusicUrl] = useState("");
+  const [playingTune, setPlayingTune] = useState("");
+
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const tuneTimerRef = useRef<number | null>(null);
+  const restoredRef = useRef(false);
+
+  const update = useCallback((patch: Partial<CardDraft>) => {
+    setDraft((d) => ({ ...d, ...patch, updatedAt: Date.now() }));
+  }, []);
+
+  // Restore last draft (unless a template was just chosen from the gallery).
+  useEffect(() => {
+    if (restoredRef.current) return;
+    restoredRef.current = true;
+    setDrafts(loadDrafts());
+    if (!templateId) {
+      try {
+        const raw = window.localStorage.getItem(LAST_DRAFT_KEY);
+        if (raw) {
+          setDraft(JSON.parse(raw) as CardDraft);
+          setMessage("Your last draft was restored.");
+        }
+      } catch {
+        /* fresh start is fine */
+      }
+    }
+  }, [templateId]);
+
+  // Autosave current work as the last draft.
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(LAST_DRAFT_KEY, JSON.stringify(draft));
+      } catch {
+        setMessage(
+          "This device's storage is full, so the photo could not be kept in the draft. The rest of your work is still here.",
+        );
+      }
+    }, 600);
+    return () => window.clearTimeout(t);
+  }, [draft]);
+
+  const stopTune = useCallback(() => {
+    if (tuneTimerRef.current !== null) window.clearInterval(tuneTimerRef.current);
+    tuneTimerRef.current = null;
+    setPlayingTune("");
+  }, []);
+
+  useEffect(() => stopTune, [stopTune]);
+
+  const playTune = (tuneId: string) => {
+    if (playingTune === tuneId) {
+      stopTune();
+      return;
+    }
+    stopTune();
+    const tune = BUILT_IN_TUNES.find((t) => t.id === tuneId);
+    if (!tune) return;
+    const Ctx =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!Ctx) return;
+    audioCtxRef.current ??= new Ctx();
+    const ctx = audioCtxRef.current;
+    void ctx.resume();
+    let i = 0;
+    const playNote = () => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = tune.notes[i % tune.notes.length];
+      i += 1;
+      const now = ctx.currentTime;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 2);
+    };
+    playNote();
+    tuneTimerRef.current = window.setInterval(playNote, tune.intervalMs);
+    setPlayingTune(tuneId);
+  };
+
+  const onPhoto = (file: File | undefined) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => update({ photo: String(reader.result ?? "") });
+    reader.readAsDataURL(file);
+  };
+
+  const onMusicUpload = (file: File | undefined) => {
+    if (!file) return;
+    stopTune();
+    if (musicUrl) URL.revokeObjectURL(musicUrl);
+    setMusicUrl(URL.createObjectURL(file));
+    update({ musicChoice: "upload", musicFileName: file.name });
+    setMessage(
+      "Your music is ready to preview. It stays on this device for now — permanent music storage comes with accounts in a later phase.",
+    );
+  };
+
+  const removeMusic = () => {
+    if (musicUrl) URL.revokeObjectURL(musicUrl);
+    setMusicUrl("");
+    update({ musicChoice: "soft-piano", musicFileName: "" });
+  };
+
+  const saveDraft = () => {
+    const saved: CardDraft = {
+      ...draft,
+      id: draft.id || `draft-${Date.now()}`,
+      name: draft.name.trim() || "Untitled card",
+      updatedAt: Date.now(),
+    };
+    const next = [saved, ...drafts.filter((d) => d.id !== saved.id)];
+    try {
+      window.localStorage.setItem(DRAFTS_KEY, JSON.stringify(next));
+      setDrafts(next);
+      setDraft(saved);
+      setMessage(`Draft "${saved.name}" saved on this device.`);
+    } catch {
+      setMessage(
+        "Could not save: this device's storage is full. Try removing the photo or an old draft.",
+      );
+    }
+  };
+
+  const loadDraft = (saved: CardDraft) => {
+    stopTune();
+    setDraft(saved);
+    setMusicUrl("");
+    setMessage(
+      saved.musicChoice === "upload" && saved.musicFileName
+        ? `Draft loaded. Re-add your music file "${saved.musicFileName}" to preview it again.`
+        : `Draft "${saved.name}" loaded.`,
+    );
+  };
+
+  const deleteDraft = (id: string) => {
+    const next = drafts.filter((d) => d.id !== id);
+    window.localStorage.setItem(DRAFTS_KEY, JSON.stringify(next));
+    setDrafts(next);
+    setMessage("Draft deleted.");
+  };
+
+  const switchTemplate = (id: string) => {
+    const template = TEMPLATES.find((t) => t.id === id);
+    if (!template) return;
+    stopTune();
+    setDraft(draftFromTemplate(template));
+    setMusicUrl("");
+    setMessage(`Started from the ${template.name} template.`);
+  };
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
+      {/* ---------- Editor ---------- */}
+      <div className="space-y-6">
+        <section className="rounded-3xl border border-sage/25 bg-white/60 p-5">
+          <h2 className="font-serif text-lg text-sage-deep">Template</h2>
+          <div className="mt-3">
+            <label className={labelClass} htmlFor="template">Start from</label>
+            <select
+              id="template"
+              className={`${inputClass} mt-1`}
+              value={draft.templateId}
+              onChange={(e) => switchTemplate(e.target.value)}
+            >
+              {TEMPLATES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name} — {t.type}
+                </option>
+              ))}
+            </select>
+            <p className="mt-2 text-xs text-ink/60">
+              Switching template starts fresh wording for that card type.{" "}
+              <Link href="/templates" className="font-semibold text-gold-deep underline">
+                Browse the gallery
+              </Link>
+            </p>
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-sage/25 bg-white/60 p-5">
+          <h2 className="font-serif text-lg text-sage-deep">Words on the card</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass} htmlFor="title">Names / title</label>
+              <input id="title" className={`${inputClass} mt-1`} value={draft.title}
+                onChange={(e) => update({ title: e.target.value })} />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="subtitle">Second line</label>
+              <input id="subtitle" className={`${inputClass} mt-1`} value={draft.subtitle}
+                onChange={(e) => update({ subtitle: e.target.value })} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="wording">Wording</label>
+              <textarea id="wording" rows={3} className={`${inputClass} mt-1`} value={draft.wording}
+                onChange={(e) => update({ wording: e.target.value })} />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="guest">Guest greeting</label>
+              <input id="guest" className={`${inputClass} mt-1`} value={draft.guest}
+                onChange={(e) => update({ guest: e.target.value })} />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="venue">Venue</label>
+              <input id="venue" className={`${inputClass} mt-1`} value={draft.venue}
+                onChange={(e) => update({ venue: e.target.value })} />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="date">Date</label>
+              <input id="date" type="date" className={`${inputClass} mt-1`} value={draft.date}
+                onChange={(e) => update({ date: e.target.value })} />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="time">Time</label>
+              <input id="time" type="time" className={`${inputClass} mt-1`} value={draft.time}
+                onChange={(e) => update({ time: e.target.value })} />
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-sage/25 bg-white/60 p-5">
+          <h2 className="font-serif text-lg text-sage-deep">Look &amp; photo</h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass} htmlFor="scene">Theme / scene</label>
+              <select id="scene" className={`${inputClass} mt-1`} value={draft.scene}
+                onChange={(e) => update({ scene: e.target.value })}>
+                {SCENES.map((scene) => (
+                  <option key={scene} value={scene}>{scene}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="font">Font</label>
+              <select id="font" className={`${inputClass} mt-1`} value={draft.font}
+                onChange={(e) => update({ font: e.target.value })}>
+                {FONTS.map((font) => (
+                  <option key={font.value} value={font.value}>{font.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <p className={`${labelClass} mt-5`}>Colour palette</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {PALETTES.map((palette) => (
+              <button
+                key={palette.name}
+                type="button"
+                aria-pressed={draft.paletteName === palette.name}
+                onClick={() =>
+                  update({ paletteName: palette.name, accent: palette.accent })
+                }
+                className={`flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                  draft.paletteName === palette.name
+                    ? "border-gold bg-cream text-sage-deep"
+                    : "border-sage/35 bg-white/70 text-ink/75 hover:border-gold"
+                }`}
+              >
+                <span aria-hidden className="flex -space-x-1">
+                  {[palette.deep, palette.mid, palette.accent].map((hex) => (
+                    <span key={hex} className="h-4 w-4 rounded-full border border-white"
+                      style={{ background: hex }} />
+                  ))}
+                </span>
+                {palette.name}
+              </button>
+            ))}
+            <label className="flex items-center gap-2 rounded-full border border-sage/35 bg-white/70 px-3 py-2 text-xs font-semibold text-ink/75">
+              Accent
+              <input
+                type="color"
+                aria-label="Custom accent colour"
+                value={draft.accent}
+                onChange={(e) => update({ accent: e.target.value })}
+                className="h-6 w-8 cursor-pointer rounded border-none bg-transparent"
+              />
+            </label>
+          </div>
+
+          <div className="mt-5">
+            <label className={labelClass} htmlFor="photo">Photo</label>
+            <input id="photo" type="file" accept="image/*"
+              className={`${inputClass} mt-1`}
+              onChange={(e) => onPhoto(e.target.files?.[0])} />
+            {draft.photo ? (
+              <button type="button" onClick={() => update({ photo: "" })}
+                className="mt-2 text-sm font-semibold text-gold-deep underline">
+                Remove photo
+              </button>
+            ) : null}
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-sage/25 bg-white/60 p-5">
+          <h2 className="font-serif text-lg text-sage-deep">Soft music</h2>
+          <p className="mt-1 text-sm text-ink/70">
+            Upload your own soft music, or choose a built-in tune. It will
+            start when your guest taps the envelope.
+          </p>
+
+          <div className="mt-4 space-y-2">
+            {BUILT_IN_TUNES.map((tune) => (
+              <div key={tune.id}
+                className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 ${
+                  draft.musicChoice === tune.id
+                    ? "border-gold bg-cream"
+                    : "border-sage/30 bg-white/70"
+                }`}>
+                <div>
+                  <p className="text-sm font-semibold text-sage-deep">{tune.name}</p>
+                  <p className="text-xs text-ink/65">{tune.note}</p>
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <button type="button" onClick={() => playTune(tune.id)}
+                    className="rounded-full border border-sage/40 px-3 py-1.5 text-xs font-semibold text-sage-deep hover:border-gold">
+                    {playingTune === tune.id ? "Stop" : "Preview"}
+                  </button>
+                  <button type="button"
+                    onClick={() => update({ musicChoice: tune.id, musicFileName: "" })}
+                    className="rounded-full bg-sage-deep px-3 py-1.5 text-xs font-semibold text-ivory hover:bg-sage">
+                    {draft.musicChoice === tune.id ? "Chosen" : "Choose"}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-5">
+            <label className={labelClass} htmlFor="music">Your own music file</label>
+            <input id="music" type="file" accept="audio/*"
+              className={`${inputClass} mt-1`}
+              onChange={(e) => onMusicUpload(e.target.files?.[0])} />
+            {draft.musicChoice === "upload" && draft.musicFileName ? (
+              <div className="mt-3">
+                <p className="text-sm text-ink/75">
+                  Chosen: <span className="font-semibold">{draft.musicFileName}</span>
+                </p>
+                {musicUrl ? (
+                  <audio controls src={musicUrl} className="mt-2 w-full">
+                    Your browser cannot play this audio file.
+                  </audio>
+                ) : null}
+                <button type="button" onClick={removeMusic}
+                  className="mt-2 text-sm font-semibold text-gold-deep underline">
+                  Remove my music
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-sage/25 bg-white/60 p-5">
+          <h2 className="font-serif text-lg text-sage-deep">Drafts</h2>
+          <div className="mt-3 flex flex-wrap items-end gap-3">
+            <div className="min-w-52 flex-1">
+              <label className={labelClass} htmlFor="draft-name">Draft name</label>
+              <input id="draft-name" className={`${inputClass} mt-1`} value={draft.name}
+                onChange={(e) => update({ name: e.target.value })} />
+            </div>
+            <button type="button" onClick={saveDraft}
+              className="rounded-full bg-sage-deep px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-sage">
+              Save draft
+            </button>
+          </div>
+          <p className="mt-2 text-xs text-ink/60">
+            Drafts are saved on this device. Your current work also autosaves
+            and comes back when you return.
+          </p>
+          {drafts.length > 0 ? (
+            <ul className="mt-4 space-y-2">
+              {drafts.map((saved) => (
+                <li key={saved.id}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-sage/30 bg-white/70 px-4 py-3">
+                  <div>
+                    <p className="text-sm font-semibold text-sage-deep">{saved.name}</p>
+                    <p className="text-xs text-ink/60">
+                      {saved.type} ·{" "}
+                      {new Date(saved.updatedAt).toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 gap-3 text-sm font-semibold">
+                    <button type="button" onClick={() => loadDraft(saved)}
+                      className="text-gold-deep underline">Open</button>
+                    <button type="button" onClick={() => deleteDraft(saved.id)}
+                      className="text-ink/60 underline">Delete</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-ink/65">No saved drafts yet.</p>
+          )}
+        </section>
+
+        {message ? (
+          <p aria-live="polite"
+            className="rounded-2xl border border-gold/40 bg-cream px-4 py-3 text-sm text-sage-deep">
+            {message}
+          </p>
+        ) : null}
+      </div>
+
+      {/* ---------- Preview ---------- */}
+      <div className="lg:sticky lg:top-6 lg:self-start">
+        <div className="rounded-3xl border border-sage/25 bg-sage-paper/50 p-5">
+          <div className="flex items-center justify-between">
+            <h2 className="font-serif text-lg text-sage-deep">Preview</h2>
+            <div className="flex rounded-full border border-sage/40 bg-white/70 p-1"
+              role="group" aria-label="Preview size">
+              {(["mobile", "desktop"] as const).map((mode) => (
+                <button key={mode} type="button"
+                  aria-pressed={previewMode === mode}
+                  onClick={() => setPreviewMode(mode)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize transition ${
+                    previewMode === mode
+                      ? "bg-sage-deep text-ivory"
+                      : "text-sage-deep hover:text-gold-deep"
+                  }`}>
+                  {mode}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="mt-5">
+            <CardPreview draft={draft} wide={previewMode === "desktop"} />
+          </div>
+          <p className="mt-4 text-center text-xs text-ink/60">
+            This arch card is what rises out of the sealed envelope on your
+            guest&apos;s link.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
