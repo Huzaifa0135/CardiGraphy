@@ -1,3 +1,4 @@
+import Link from "next/link";
 import EnvelopeHero from "@/components/EnvelopeHero";
 
 const TEMPLATES = [
@@ -59,16 +60,17 @@ export default function Home() {
           Cardi<span className="text-gold">Graphy</span>
         </p>
         <nav className="hidden gap-7 text-sm font-medium text-ink/75 sm:flex">
-          <a href="#templates" className="hover:text-sage-deep">Templates</a>
+          <Link href="/templates" className="hover:text-sage-deep">Templates</Link>
+          <Link href="/studio" className="hover:text-sage-deep">Studio</Link>
           <a href="#features" className="hover:text-sage-deep">Features</a>
           <a href="#plans" className="hover:text-sage-deep">Tokens &amp; plans</a>
         </nav>
-        <a
-          href="#templates"
+        <Link
+          href="/templates"
           className="rounded-full bg-sage-deep px-4 py-2 text-sm font-semibold text-ivory transition hover:bg-sage"
         >
           Create a card
-        </a>
+        </Link>
       </header>
 
       <section className="mx-auto w-full max-w-6xl px-5 pb-10 pt-4 text-center sm:pt-8">
@@ -97,6 +99,14 @@ export default function Home() {
           <p className="mx-auto mt-3 max-w-xl text-center text-sm text-ink/70">
             Every template opens with its own animated 3D scene. Pick one,
             make it yours in the studio, and share the link.
+          </p>
+          <p className="mt-5 text-center">
+            <Link
+              href="/templates"
+              className="rounded-full bg-sage-deep px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-sage"
+            >
+              Browse all templates
+            </Link>
           </p>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {TEMPLATES.map((t) => (
