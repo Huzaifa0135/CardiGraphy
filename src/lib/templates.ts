@@ -275,6 +275,10 @@ export interface CardDraft {
   time: string;
   venue: string;
   guest: string;
+  /** guest page story text (Day 3) */
+  story: string;
+  /** one function per line: Name | date | time | venue (Day 3) */
+  events: string;
   scene: string;
   font: string;
   paletteName: string;
@@ -301,6 +305,8 @@ export function draftFromTemplate(template: CardTemplate): CardDraft {
     time: "",
     venue: template.defaults.venue,
     guest: "Dear Guest",
+    story: "",
+    events: "",
     scene: template.scene,
     font: FONTS[0].value,
     paletteName: template.palette.name,

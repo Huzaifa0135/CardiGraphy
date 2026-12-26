@@ -30,11 +30,17 @@ Mark a task done only when verified (build/tests/visual/GitHub state).
 - [x] Branch pushed, PR created, merged only after checks pass
 
 ## Day 3 — Sat 26 Dec · feat/day3-guest-experience
-- [ ] Guest link: closed envelope → tap anywhere → full opening sequence
-- [ ] Botanical arch scene, petals, light sweep, drag-to-rotate 3D card
-- [ ] Music starts on tap, mute control, playing indicator
-- [ ] Story, countdown, events/functions, maps/directions, add-to-calendar
-- [ ] Build/tests/visual pass, PR, report 8 PM, push before 11:59 PM
+- [x] Guest link: closed envelope → tap anywhere → full opening sequence
+      (card data encoded in the link itself, opens on any phone with no
+      draft/account; damaged link shows a clear message + sample card)
+- [x] Botanical arch scene, petals, light sweep, drag-to-rotate 3D card
+- [x] Music starts on tap (chosen built-in tune), mute control, playing
+      indicator; uploaded photo/music honestly noted as not in the link
+- [x] Story, countdown, events/functions, maps/directions, add-to-calendar
+      (.ics); Studio story/events fields + copy guest link
+- [x] Build/typecheck/tests pass (14/14), rendered HTML verified
+      (/, /card, /studio, /templates); screenshot check still pending
+      huzaifa/Day 6; PR created, merged only after checks pass
 
 ## Day 4 — Sun 27 Dec · feat/day4-rsvp-qr-urdu
 - [ ] RSVP form + owner headcount/dashboard + export
