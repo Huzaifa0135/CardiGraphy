@@ -1,0 +1,41 @@
+import type { CardDraft } from "./templates";
+
+export interface ShareCard {
+  v: number;
+  templateId: string;
+  type: string;
+  title: string;
+  subtitle: string;
+  wording: string;
+  date: string;
+  time: string;
+  venue: string;
+  guest: string;
+  story: string;
+  events: string;
+  scene: string;
+  font: string;
+  paletteName: string;
+  accent: string;
+  musicChoice: string;
+}
+
+export interface CardEvent {
+  name: string;
+  date: string;
+  time: string;
+  venue: string;
+}
+
+export const SHARE_VERSION: number;
+export function shareableCard(draft: Partial<CardDraft>): ShareCard;
+export function encodeCard(draft: Partial<CardDraft>): string;
+export function decodeCard(encoded: string | null | undefined): ShareCard | null;
+export function parseEvents(text: string): CardEvent[];
+export function eventDateTime(date: string, time: string): Date | null;
+export function countdownParts(
+  target: Date | null,
+  now?: Date,
+): { days: number; hours: number; minutes: number; seconds: number; passed: boolean } | null;
+export function mapsUrl(venue: string): string;
+export function buildIcs(card: Partial<ShareCard>, now?: Date): string | null;

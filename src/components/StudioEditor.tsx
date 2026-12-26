@@ -15,6 +15,7 @@ import {
   draftFromTemplate,
   type CardDraft,
 } from "@/lib/templates";
+import { encodeCard } from "@/lib/share.mjs";
 
 function loadDrafts(): CardDraft[] {
   try {
@@ -61,7 +62,8 @@ export default function StudioEditor() {
       try {
         const raw = window.localStorage.getItem(LAST_DRAFT_KEY);
         if (raw) {
-          setDraft(JSON.parse(raw) as CardDraft);
+          const restored = JSON.parse(raw) as CardDraft;
+          setDraft({ ...draftFromTemplate(TEMPLATES[0]), ...restored, story: restored.story ?? "", events: restored.events ?? "" });
           setMessage("Your last draft was restored.");
         }
       } catch {
@@ -163,7 +165,7 @@ export default function StudioEditor() {
     try {
       window.localStorage.setItem(DRAFTS_KEY, JSON.stringify(next));
       setDrafts(next);
-      setDraft(saved);
+      setDraft({ ...draftFromTemplate(TEMPLATES[0]), ...saved, story: saved.story ?? "", events: saved.events ?? "" });
       setMessage(`Draft "${saved.name}" saved on this device.`);
     } catch {
       setMessage(
@@ -174,7 +176,7 @@ export default function StudioEditor() {
 
   const loadDraft = (saved: CardDraft) => {
     stopTune();
-    setDraft(saved);
+    setDraft({ ...draftFromTemplate(TEMPLATES[0]), ...saved, story: saved.story ?? "", events: saved.events ?? "" });
     setMusicUrl("");
     setMessage(
       saved.musicChoice === "upload" && saved.musicFileName
@@ -197,6 +199,19 @@ export default function StudioEditor() {
     setDraft(draftFromTemplate(template));
     setMusicUrl("");
     setMessage(`Started from the ${template.name} template.`);
+  };
+
+  const guestPath = `/card#c=${encodeCard(draft)}`;
+  const guestLink = () => `${window.location.origin}${guestPath}`;
+
+  const copyGuestLink = async () => {
+    const link = guestLink();
+    try {
+      await navigator.clipboard.writeText(link);
+      setMessage("Guest link copied — send it to your guest on WhatsApp or anywhere.");
+    } catch {
+      setMessage(`Copy this guest link: ${link}`);
+    }
   };
 
   return (
@@ -265,6 +280,19 @@ export default function StudioEditor() {
               <label className={labelClass} htmlFor="time">Time</label>
               <input id="time" type="time" className={`${inputClass} mt-1`} value={draft.time}
                 onChange={(e) => update({ time: e.target.value })} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="story">Story (guest page)</label>
+              <textarea id="story" rows={3} className={`${inputClass} mt-1`} value={draft.story}
+                placeholder="How you met, or a few warm lines for your guests…"
+                onChange={(e) => update({ story: e.target.value })} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className={labelClass} htmlFor="events">Functions / events (one per line)</label>
+              <textarea id="events" rows={3} className={`${inputClass} mt-1`} value={draft.events}
+                placeholder={"Mehndi | 2027-02-12 | 18:00 | Family home lawn\nWedding | 2027-02-14 | 19:00 | Rose Garden Hall"}
+                onChange={(e) => update({ events: e.target.value })} />
+              <p className="mt-1 text-xs text-ink/60">Format: Name | date | time | venue — extra parts are optional.</p>
             </div>
           </div>
         </section>
@@ -399,6 +427,34 @@ export default function StudioEditor() {
               </div>
             ) : null}
           </div>
+        </section>
+
+        <section className="rounded-3xl border border-gold/50 bg-cream/60 p-5">
+          <h2 className="font-serif text-lg text-sage-deep">Guest link</h2>
+          <p className="mt-1 text-sm text-ink/70">
+            Send this one link to your guest. It opens the sealed envelope on
+            any phone — the card details travel inside the link itself, so no
+            account is needed.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" onClick={copyGuestLink}
+              className="rounded-full bg-sage-deep px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-sage">
+              Copy guest link
+            </button>
+            <a href={guestPath} target="_blank" rel="noreferrer"
+              className="rounded-full border border-sage-deep/40 px-5 py-2.5 text-sm font-semibold text-sage-deep transition hover:bg-sage-paper">
+              Open guest preview
+            </a>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-ink/65">
+            Honest note: your uploaded photo and uploaded music file stay on
+            this device for now and cannot travel inside a link. The shared
+            link uses the template art and{" "}
+            {draft.musicChoice === "upload"
+              ? "the Soft Piano built-in tune"
+              : "your chosen built-in tune"}
+            . Photo/music sharing comes with accounts in a later phase.
+          </p>
         </section>
 
         <section className="rounded-3xl border border-sage/25 bg-white/60 p-5">

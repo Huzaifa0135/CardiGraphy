@@ -62,6 +62,7 @@ export default function Home() {
         <nav className="hidden gap-7 text-sm font-medium text-ink/75 sm:flex">
           <Link href="/templates" className="hover:text-sage-deep">Templates</Link>
           <Link href="/studio" className="hover:text-sage-deep">Studio</Link>
+          <Link href="/card" className="hover:text-sage-deep">Guest card</Link>
           <a href="#features" className="hover:text-sage-deep">Features</a>
           <a href="#plans" className="hover:text-sage-deep">Tokens &amp; plans</a>
         </nav>
