@@ -248,3 +248,43 @@ body {
     animation: none;
   }
 }
+
+/* ---------- Lite mode (Day 4): slow phones / reduced motion ---------- */
+.lite-mode .petal,
+.lite-mode .wax-seal::after {
+  animation: none;
+  display: none;
+}
+.lite-mode .envelope-flap,
+.lite-mode .arch-card,
+.lite-mode .reveal-line,
+.lite-mode .wax-seal {
+  transition-duration: 0.15s;
+  transition-delay: 0s;
+}
+.lite-mode .envelope.is-open .arch-card::before {
+  animation: none;
+}
+.lite-mode .eq-bar {
+  animation: none;
+  height: 10px;
+}
+
+/* ---------- Printable QR pass (Day 4) ---------- */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .qr-pass,
+  .qr-pass * {
+    visibility: visible;
+  }
+  .qr-pass {
+    position: absolute;
+    inset: 24px auto auto 24px;
+  }
+  .qr-pass button,
+  .qr-pass a {
+    display: none;
+  }
+}

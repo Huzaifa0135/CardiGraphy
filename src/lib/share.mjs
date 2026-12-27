@@ -12,7 +12,7 @@ export const SHARE_VERSION = 1;
 
 const TEXT_FIELDS = [
   "templateId", "type", "title", "subtitle", "wording", "date", "time",
-  "venue", "guest", "story", "events", "scene", "font", "paletteName",
+  "venue", "guest", "guestName", "story", "events", "scene", "font", "paletteName",
   "accent", "musicChoice",
 ];
 

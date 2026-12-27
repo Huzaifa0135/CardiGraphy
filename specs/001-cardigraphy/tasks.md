@@ -43,11 +43,21 @@ Mark a task done only when verified (build/tests/visual/GitHub state).
       huzaifa/Day 6; PR created, merged only after checks pass
 
 ## Day 4 — Sun 27 Dec · feat/day4-rsvp-qr-urdu
-- [ ] RSVP form + owner headcount/dashboard + export
-- [ ] QR pass and QR opening the card link
-- [ ] Personal guest link greeted by name
-- [ ] Urdu/English mode, mistake checker, lite mode
-- [ ] Build/tests/visual pass, PR, report 8 PM, push before 11:59 PM
+- [x] RSVP form + owner headcount/dashboard + export (honest route: no
+      backend yet and no RSVP-route answer recorded, so guest form is a
+      clearly labelled local-only demo and owner headcount is a manual
+      on-device log with totals + CSV export; no fake sync)
+- [x] QR pass and QR opening the card link (QR encodes the personal guest
+      link; rendered QR visually checked and decoded back to the exact
+      link; downloadable/printable pass; no door check-in claim)
+- [x] Personal guest link greeted by name (Urdu guest name round-trips in
+      the link; link without a guest name still opens cleanly)
+- [x] Urdu/English mode (RTL, persisted), mistake checker (warnings only,
+      never blocks after confirm), lite mode (persisted, respects
+      prefers-reduced-motion)
+- [x] Build/typecheck/tests pass (23/23), rendered HTML verified
+      (/, /card, /studio, /templates); full-page screenshot check still
+      pending huzaifa/Day 6; PR created, merged only after checks pass
 
 ## Day 5 — Mon 28 Dec · feat/day5-ai-tokens-plans
 - [ ] AI prompt-to-card producing an editable card

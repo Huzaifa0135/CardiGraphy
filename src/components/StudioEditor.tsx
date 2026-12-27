@@ -16,6 +16,17 @@ import {
   type CardDraft,
 } from "@/lib/templates";
 import { encodeCard } from "@/lib/share.mjs";
+import QRCode from "qrcode";
+import {
+  RSVP_LOG_KEY,
+  checkCard,
+  headcountTotals,
+  parseRsvpLog,
+  qrPayload,
+  rsvpCsv,
+  validateRsvp,
+  type RsvpEntry,
+} from "@/lib/day4.mjs";
 
 function loadDrafts(): CardDraft[] {
   try {
@@ -44,12 +55,21 @@ export default function StudioEditor() {
   const [message, setMessage] = useState("");
   const [musicUrl, setMusicUrl] = useState("");
   const [playingTune, setPlayingTune] = useState("");
+  const [warningsAck, setWarningsAck] = useState(false);
+  const [origin, setOrigin] = useState("");
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const [rsvpLog, setRsvpLog] = useState<RsvpEntry[]>([]);
+  const [logName, setLogName] = useState("");
+  const [logAttending, setLogAttending] = useState("yes");
+  const [logCount, setLogCount] = useState("2");
+  const [logNote, setLogNote] = useState("");
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const tuneTimerRef = useRef<number | null>(null);
   const restoredRef = useRef(false);
 
   const update = useCallback((patch: Partial<CardDraft>) => {
+    setWarningsAck(false);
     setDraft((d) => ({ ...d, ...patch, updatedAt: Date.now() }));
   }, []);
 
@@ -57,6 +77,10 @@ export default function StudioEditor() {
   useEffect(() => {
     if (restoredRef.current) return;
     restoredRef.current = true;
+    setOrigin(window.location.origin);
+    try {
+      setRsvpLog(parseRsvpLog(window.localStorage.getItem(RSVP_LOG_KEY)));
+    } catch { /* empty log is fine */ }
     setDrafts(loadDrafts());
     if (!templateId) {
       try {
@@ -202,10 +226,69 @@ export default function StudioEditor() {
   };
 
   const guestPath = `/card#c=${encodeCard(draft)}`;
-  const guestLink = () => `${window.location.origin}${guestPath}`;
+  const personalLink = origin ? `${origin}${guestPath}` : guestPath;
+  const warnings = checkCard(draft);
+  const totals = headcountTotals(rsvpLog);
+
+  // QR pass encodes exactly the personal guest link (Day 4 spec).
+  useEffect(() => {
+    if (!origin) return;
+    let cancelled = false;
+    QRCode.toDataURL(qrPayload(personalLink), {
+      width: 320,
+      margin: 2,
+      color: { dark: "#2f3324", light: "#fbf7ec" },
+    })
+      .then((url) => { if (!cancelled) setQrDataUrl(url); })
+      .catch(() => { if (!cancelled) setQrDataUrl(""); });
+    return () => { cancelled = true; };
+  }, [origin, personalLink]);
+
+  const saveRsvpLog = (next: RsvpEntry[]) => {
+    setRsvpLog(next);
+    try {
+      window.localStorage.setItem(RSVP_LOG_KEY, JSON.stringify(next));
+    } catch { /* log stays on screen */ }
+  };
+
+  const addLogEntry = () => {
+    const { entry, error } = validateRsvp({
+      name: logName,
+      attending: logAttending,
+      count: logCount,
+      note: logNote,
+    });
+    if (error || !entry) {
+      setMessage(error ?? "Please check the RSVP entry.");
+      return;
+    }
+    saveRsvpLog([entry, ...rsvpLog]);
+    setLogName("");
+    setLogNote("");
+    setMessage(`Headcount log updated: ${entry.name}.`);
+  };
+
+  const exportCsv = () => {
+    const url = URL.createObjectURL(
+      new Blob([rsvpCsv(rsvpLog)], { type: "text/csv" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "cardigraphy-rsvp-headcount.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const copyGuestLink = async () => {
-    const link = guestLink();
+    // Mistake checker: warn first, never block after the creator confirms.
+    if (warnings.length > 0 && !warningsAck) {
+      setWarningsAck(true);
+      setMessage(
+        `Please check: ${warnings.map((w) => w.message).join(" ")} Press "Copy anyway" if this is correct.`,
+      );
+      return;
+    }
+    const link = personalLink;
     try {
       await navigator.clipboard.writeText(link);
       setMessage("Guest link copied — send it to your guest on WhatsApp or anywhere.");
@@ -265,6 +348,12 @@ export default function StudioEditor() {
               <label className={labelClass} htmlFor="guest">Guest greeting</label>
               <input id="guest" className={`${inputClass} mt-1`} value={draft.guest}
                 onChange={(e) => update({ guest: e.target.value })} />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="guestName">Personal guest name</label>
+              <input id="guestName" className={`${inputClass} mt-1`} value={draft.guestName}
+                placeholder="e.g. Ahmed Family — envelope greets them by name"
+                onChange={(e) => update({ guestName: e.target.value })} />
             </div>
             <div>
               <label className={labelClass} htmlFor="venue">Venue</label>
@@ -439,7 +528,7 @@ export default function StudioEditor() {
           <div className="mt-4 flex flex-wrap gap-3">
             <button type="button" onClick={copyGuestLink}
               className="rounded-full bg-sage-deep px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-sage">
-              Copy guest link
+              {warnings.length > 0 && warningsAck ? "Copy anyway" : "Copy guest link"}
             </button>
             <a href={guestPath} target="_blank" rel="noreferrer"
               className="rounded-full border border-sage-deep/40 px-5 py-2.5 text-sm font-semibold text-sage-deep transition hover:bg-sage-paper">
@@ -455,6 +544,146 @@ export default function StudioEditor() {
               : "your chosen built-in tune"}
             . Photo/music sharing comes with accounts in a later phase.
           </p>
+
+          {warnings.length > 0 ? (
+            <div className="mt-4 rounded-2xl border border-gold/50 bg-white/70 px-4 py-3">
+              <p className="text-sm font-semibold text-sage-deep">Mistake checker</p>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink/75">
+                {warnings.map((w) => (
+                  <li key={w.code}>{w.message}</li>
+                ))}
+              </ul>
+              <p className="mt-1 text-xs text-ink/60">
+                Warnings only — you can still copy the link after confirming.
+              </p>
+            </div>
+          ) : (
+            <p className="mt-4 text-sm font-semibold text-sage-deep">
+              Mistake checker: no problems found.
+            </p>
+          )}
+
+          <div className="qr-pass mt-5 rounded-3xl border border-gold/50 bg-ivory px-5 py-5 text-center">
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep">
+              QR pass
+            </p>
+            <p className="mt-2 font-serif text-xl text-sage-deep">{draft.title || "Your card"}</p>
+            {draft.guestName ? (
+              <p className="mt-1 font-serif italic text-ink/75">For {draft.guestName}</p>
+            ) : null}
+            {draft.date || draft.venue ? (
+              <p className="mt-1 text-sm text-ink/70">
+                {[draft.date, draft.time, draft.venue].filter(Boolean).join(" · ")}
+              </p>
+            ) : null}
+            {qrDataUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={qrDataUrl}
+                alt={`QR code opening the personal card link${draft.guestName ? ` for ${draft.guestName}` : ""}`}
+                className="mx-auto mt-4 h-44 w-44 rounded-2xl border border-sage/30"
+              />
+            ) : (
+              <p className="mt-4 text-sm text-ink/60">Preparing QR pass…</p>
+            )}
+            <p className="mx-auto mt-3 max-w-sm text-xs leading-relaxed text-ink/65">
+              Scanning this QR opens {draft.guestName ? `${draft.guestName}'s` : "the guest's"}{" "}
+              personal card link. It is not a door check-in yet — check-in
+              comes with accounts in a later phase.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-3">
+              {qrDataUrl ? (
+                <a
+                  href={qrDataUrl}
+                  download="cardigraphy-qr-pass.png"
+                  className="rounded-full bg-sage-deep px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-sage"
+                >
+                  Download QR pass
+                </a>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="rounded-full border border-sage-deep/40 px-5 py-2.5 text-sm font-semibold text-sage-deep transition hover:bg-sage-paper"
+              >
+                Print pass
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-sage/25 bg-white/60 p-5">
+          <h2 className="font-serif text-lg text-sage-deep">RSVP headcount log</h2>
+          <p className="mt-1 text-sm leading-relaxed text-ink/70">
+            Manual log on this device: add replies you receive by phone or
+            WhatsApp yourself. Guest replies do not sync here yet — real
+            RSVP sync comes with accounts in a later phase.
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass} htmlFor="log-name">Guest name</label>
+              <input id="log-name" className={`${inputClass} mt-1`} value={logName}
+                onChange={(e) => setLogName(e.target.value)} />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="log-attending">Attending?</label>
+              <select id="log-attending" className={`${inputClass} mt-1`} value={logAttending}
+                onChange={(e) => setLogAttending(e.target.value)}>
+                <option value="yes">Yes, attending</option>
+                <option value="no">Not attending</option>
+              </select>
+            </div>
+            {logAttending === "yes" ? (
+              <div>
+                <label className={labelClass} htmlFor="log-count">Number of guests</label>
+                <input id="log-count" type="number" min={1} max={50}
+                  className={`${inputClass} mt-1`} value={logCount}
+                  onChange={(e) => setLogCount(e.target.value)} />
+              </div>
+            ) : null}
+            <div>
+              <label className={labelClass} htmlFor="log-note">Note (optional)</label>
+              <input id="log-note" className={`${inputClass} mt-1`} value={logNote}
+                onChange={(e) => setLogNote(e.target.value)} />
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" onClick={addLogEntry}
+              className="rounded-full bg-sage-deep px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-sage">
+              Add to headcount
+            </button>
+            <button type="button" onClick={exportCsv} disabled={rsvpLog.length === 0}
+              className="rounded-full border border-sage-deep/40 px-5 py-2.5 text-sm font-semibold text-sage-deep transition hover:bg-sage-paper disabled:opacity-50">
+              Export CSV
+            </button>
+          </div>
+          <p className="mt-4 text-sm font-semibold text-sage-deep">
+            Headcount: {totals.totalGuests} guests coming · {totals.attendingParties}{" "}
+            attending {totals.attendingParties === 1 ? "party" : "parties"} ·{" "}
+            {totals.declinedParties} not attending
+          </p>
+          {rsvpLog.length > 0 ? (
+            <ul className="mt-3 space-y-2">
+              {rsvpLog.map((entry) => (
+                <li key={entry.id}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-sage/30 bg-white/70 px-4 py-3">
+                  <div>
+                    <p className="text-sm font-semibold text-sage-deep">
+                      {entry.name} — {entry.attending ? `coming (${entry.count})` : "not attending"}
+                    </p>
+                    {entry.note ? <p className="text-xs text-ink/60">{entry.note}</p> : null}
+                  </div>
+                  <button type="button"
+                    onClick={() => saveRsvpLog(rsvpLog.filter((e) => e.id !== entry.id))}
+                    className="shrink-0 text-sm font-semibold text-ink/60 underline">
+                    Delete
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 text-sm text-ink/65">No replies logged yet.</p>
+          )}
         </section>
 
         <section className="rounded-3xl border border-sage/25 bg-white/60 p-5">

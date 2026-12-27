@@ -275,6 +275,8 @@ export interface CardDraft {
   time: string;
   venue: string;
   guest: string;
+  /** personal guest name for the personal link / QR pass (Day 4) */
+  guestName: string;
   /** guest page story text (Day 3) */
   story: string;
   /** one function per line: Name | date | time | venue (Day 3) */
@@ -305,6 +307,7 @@ export function draftFromTemplate(template: CardTemplate): CardDraft {
     time: "",
     venue: template.defaults.venue,
     guest: "Dear Guest",
+    guestName: "",
     story: "",
     events: "",
     scene: template.scene,
