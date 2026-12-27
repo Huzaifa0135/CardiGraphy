@@ -11,6 +11,7 @@ export interface ShareCard {
   time: string;
   venue: string;
   guest: string;
+  guestName: string;
   story: string;
   events: string;
   scene: string;

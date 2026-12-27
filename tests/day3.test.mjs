@@ -81,7 +81,8 @@ test("events, countdown, maps and calendar helpers work from link data", () => {
 });
 
 test("guest page: envelope sequence, music, sections, damaged-link state", () => {
-  const guest = read("src/components/GuestCard.tsx");
+  // Day 4 moved UI labels into the Urdu/English dictionary (day4.mjs).
+  const guest = read("src/components/GuestCard.tsx") + read("src/lib/day4.mjs");
   for (const needle of [
     "Tap anywhere to open",
     "wax-seal",
@@ -94,7 +95,7 @@ test("guest page: envelope sequence, music, sections, damaged-link state", () =>
     "Replay opening",
     "Counting down",
     "Our story",
-    "Functions &amp; events",
+    "Functions & events",
     "Open in Maps",
     "Add to calendar",
     "empty or damaged",

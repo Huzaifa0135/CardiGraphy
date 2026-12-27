@@ -13,6 +13,17 @@ import {
   parseEvents,
   type ShareCard,
 } from "@/lib/share.mjs";
+import {
+  LANG_KEY,
+  LITE_KEY,
+  RSVP_DEMO_KEY,
+  dirForLang,
+  labelsFor,
+  normalizeLang,
+  resolveLite,
+  validateRsvp,
+  type Lang,
+} from "@/lib/day4.mjs";
 
 const PETALS = [
   { left: "8%", delay: "1.6s" }, { left: "18%", delay: "2.4s" },
@@ -94,6 +105,14 @@ export default function GuestCard() {
   const [open, setOpen] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [now, setNow] = useState(() => new Date());
+  const [lang, setLang] = useState<Lang>("en");
+  const [lite, setLite] = useState(false);
+  const [rsvpName, setRsvpName] = useState("");
+  const [rsvpAttending, setRsvpAttending] = useState("yes");
+  const [rsvpCount, setRsvpCount] = useState("2");
+  const [rsvpNote, setRsvpNote] = useState("");
+  const [rsvpMessage, setRsvpMessage] = useState("");
+  const t = labelsFor(lang);
   const dragging = useRef<{ px: number; py: number } | null>(null);
   const music = useTuneMusic(card?.musicChoice ?? "soft-piano");
 
@@ -103,13 +122,31 @@ export default function GuestCard() {
     const read = () => {
       const hash = window.location.hash.replace(/^#/, "");
       const params = new URLSearchParams(hash);
-      setCard(decodeCard(params.get("c")));
+      const decoded = decodeCard(params.get("c"));
+      setCard(decoded);
+      if (decoded?.guestName) setRsvpName(decoded.guestName);
       setChecked(true);
       setOpen(false);
     };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
+  }, []);
+
+  // Urdu/English + lite preferences persist on this device; lite defaults
+  // on when the device prefers reduced motion (slow phones, Day 4).
+  useEffect(() => {
+    try {
+      setLang(normalizeLang(window.localStorage.getItem(LANG_KEY)));
+      setLite(
+        resolveLite(
+          window.localStorage.getItem(LITE_KEY),
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        ),
+      );
+    } catch {
+      /* defaults are fine */
+    }
   }, []);
 
   useEffect(() => {
@@ -122,6 +159,36 @@ export default function GuestCard() {
     () => (card ? countdownParts(eventDateTime(card.date, card.time), now) : null),
     [card, now],
   );
+
+  const toggleLang = () => {
+    const next: Lang = lang === "ur" ? "en" : "ur";
+    setLang(next);
+    try { window.localStorage.setItem(LANG_KEY, next); } catch { /* ignore */ }
+  };
+
+  const toggleLite = () => {
+    const next = !lite;
+    setLite(next);
+    if (next) setTilt({ x: 0, y: 0 });
+    try { window.localStorage.setItem(LITE_KEY, next ? "on" : "off"); } catch { /* ignore */ }
+  };
+
+  const submitRsvp = () => {
+    const { entry, error } = validateRsvp({
+      name: rsvpName,
+      attending: rsvpAttending,
+      count: rsvpCount,
+      note: rsvpNote,
+    });
+    if (error || !entry) {
+      setRsvpMessage(error ?? "");
+      return;
+    }
+    try {
+      window.localStorage.setItem(RSVP_DEMO_KEY, JSON.stringify(entry));
+    } catch { /* still show the honest message */ }
+    setRsvpMessage(t.rsvpSaved);
+  };
 
   if (!checked) {
     return <p className="py-20 text-center text-sm text-ink/65">Opening your card…</p>;
@@ -188,6 +255,8 @@ export default function GuestCard() {
 
   return (
     <div
+      dir={dirForLang(lang)}
+      className={lite ? "lite-mode" : undefined}
       style={
         {
           "--sage": palette.mid,
@@ -198,6 +267,25 @@ export default function GuestCard() {
         } as React.CSSProperties
       }
     >
+      <div className="mb-5 flex flex-wrap items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={toggleLang}
+          aria-label="Switch language / زبان بدلیں"
+          className="rounded-full border border-sage-deep/40 bg-white/70 px-4 py-2 text-sm font-semibold text-sage-deep transition hover:bg-sage-paper"
+        >
+          {t.language}
+        </button>
+        <button
+          type="button"
+          onClick={toggleLite}
+          aria-pressed={lite}
+          className="rounded-full border border-sage-deep/40 bg-white/70 px-4 py-2 text-sm font-semibold text-sage-deep transition hover:bg-sage-paper"
+        >
+          {lite ? t.liteOn : t.liteOff}
+        </button>
+      </div>
+
       <div className="envelope-stage">
         <div
           role="button"
@@ -209,7 +297,7 @@ export default function GuestCard() {
             if (e.key === "Enter" || e.key === " ") handleOpen();
           }}
         >
-          {PETALS.map((p, i) => (
+          {!lite && PETALS.map((p, i) => (
             <span key={i} className="petal" style={{ left: p.left, animationDelay: p.delay }} />
           ))}
           <div className="envelope-body" />
@@ -222,12 +310,12 @@ export default function GuestCard() {
             className="arch-card"
             style={{
               fontFamily: card.font || undefined,
-              transform: open
+              transform: open && !lite
                 ? `translate(-50%, -46%) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`
                 : undefined,
             }}
             onPointerDown={(e) => {
-              if (open) dragging.current = { px: e.clientX, py: e.clientY };
+              if (open && !lite) dragging.current = { px: e.clientX, py: e.clientY };
             }}
             onPointerMove={(e) => {
               if (!open || !dragging.current) return;
@@ -277,10 +365,10 @@ export default function GuestCard() {
           {!open && (
             <div className="absolute inset-x-0 bottom-[13%] z-[6] text-center">
               <p className="font-serif text-lg italic text-ivory drop-shadow">
-                {card.guest || "For our dear guest"}
+                {card.guestName ? t.forGuest(card.guestName) : card.guest || t.dearGuest}
               </p>
               <p className="mt-2 inline-block rounded-full bg-ink/35 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-ivory backdrop-blur">
-                Tap anywhere to open · With music
+                {t.tapToOpen}
               </p>
             </div>
           )}
@@ -297,10 +385,10 @@ export default function GuestCard() {
                         <span key={i} className="eq-bar" style={{ animationDelay: `${i * 0.18}s` }} />
                       ))}
                     </span>
-                    Music playing
+                    {t.musicPlaying}
                   </>
                 ) : (
-                  "Music paused"
+                  t.musicPaused
                 )}
               </span>
               <button
@@ -308,38 +396,38 @@ export default function GuestCard() {
                 onClick={() => (music.playing ? music.stop() : music.start())}
                 className="rounded-full bg-sage-deep px-5 py-2 text-sm font-semibold text-ivory transition hover:bg-sage"
               >
-                {music.playing ? "Mute music" : "Play music"}
+                {music.playing ? t.muteMusic : t.playMusic}
               </button>
               <button
                 type="button"
                 onClick={replay}
                 className="rounded-full border border-sage-deep/40 px-5 py-2 text-sm font-semibold text-sage-deep transition hover:bg-sage-paper"
               >
-                Replay opening
+                {t.replay}
               </button>
-              <span className="text-xs text-ink/60">Drag the card to rotate it in 3D</span>
+              {!lite && <span className="text-xs text-ink/60">{t.dragHint}</span>}
             </>
           ) : (
-            <p className="text-sm text-ink/65">One link, no app, no account — tap the envelope.</p>
+            <p className="text-sm text-ink/65">{t.oneLink}</p>
           )}
         </div>
       </div>
 
-      {open && (countdown || card.story || events.length > 0 || card.venue) ? (
+      {open ? (
         <div className="mx-auto mt-14 max-w-3xl space-y-6 pb-4">
           {countdown ? (
             <section className="rounded-3xl border border-sage/25 bg-white/60 p-6 text-center">
               <h2 className="font-serif text-xl text-sage-deep">
-                {countdown.passed ? "The celebration has begun" : "Counting down"}
+                {countdown.passed ? t.celebrationBegun : t.countingDown}
               </h2>
               {!countdown.passed ? (
                 <div className="mt-4 flex justify-center gap-3">
                   {(
                     [
-                      ["Days", countdown.days],
-                      ["Hours", countdown.hours],
-                      ["Minutes", countdown.minutes],
-                      ["Seconds", countdown.seconds],
+                      [t.days, countdown.days],
+                      [t.hours, countdown.hours],
+                      [t.minutes, countdown.minutes],
+                      [t.seconds, countdown.seconds],
                     ] as const
                   ).map(([label, value]) => (
                     <div key={label} className="w-16 rounded-2xl bg-sage-paper/70 px-2 py-3">
@@ -355,7 +443,7 @@ export default function GuestCard() {
 
           {card.story ? (
             <section className="rounded-3xl border border-sage/25 bg-white/60 p-6 text-center">
-              <h2 className="font-serif text-xl text-sage-deep">Our story</h2>
+              <h2 className="font-serif text-xl text-sage-deep">{t.ourStory}</h2>
               <p className="mx-auto mt-3 max-w-xl whitespace-pre-line text-sm leading-relaxed text-ink/80">
                 {card.story}
               </p>
@@ -364,7 +452,7 @@ export default function GuestCard() {
 
           {events.length > 0 ? (
             <section className="rounded-3xl border border-sage/25 bg-white/60 p-6">
-              <h2 className="text-center font-serif text-xl text-sage-deep">Functions &amp; events</h2>
+              <h2 className="text-center font-serif text-xl text-sage-deep">{t.functionsEvents}</h2>
               <ul className="mt-4 space-y-3">
                 {events.map((event, i) => (
                   <li key={i} className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl bg-sage-paper/50 px-4 py-3">
@@ -382,7 +470,7 @@ export default function GuestCard() {
             <section className="rounded-3xl border border-gold/40 bg-cream/60 p-6 text-center">
               {card.venue ? (
                 <>
-                  <h2 className="font-serif text-xl text-sage-deep">Venue</h2>
+                  <h2 className="font-serif text-xl text-sage-deep">{t.venue}</h2>
                   <p className="mt-2 text-sm text-ink/75">{card.venue}</p>
                 </>
               ) : null}
@@ -394,7 +482,7 @@ export default function GuestCard() {
                     rel="noreferrer"
                     className="rounded-full bg-sage-deep px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-sage"
                   >
-                    Open in Maps · Directions
+                    {t.openMaps}
                   </a>
                 ) : null}
                 {ics ? (
@@ -403,12 +491,56 @@ export default function GuestCard() {
                     onClick={downloadIcs}
                     className="rounded-full border border-sage-deep/40 px-5 py-2.5 text-sm font-semibold text-sage-deep transition hover:bg-sage-paper"
                   >
-                    Add to calendar
+                    {t.addToCalendar}
                   </button>
                 ) : null}
               </div>
             </section>
           ) : null}
+
+          <section className="rounded-3xl border border-gold/40 bg-white/60 p-6">
+            <h2 className="text-center font-serif text-xl text-sage-deep">{t.rsvpTitle}</h2>
+            <p className="mx-auto mt-2 max-w-xl text-center text-xs leading-relaxed text-ink/65">
+              {t.rsvpDemoNote}
+            </p>
+            <div className="mx-auto mt-4 grid max-w-xl gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-sage-deep" htmlFor="rsvp-name">{t.yourName}</label>
+                <input id="rsvp-name" value={rsvpName} onChange={(e) => setRsvpName(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-sm text-ink outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-sage-deep" htmlFor="rsvp-attending">{t.attending}</label>
+                <select id="rsvp-attending" value={rsvpAttending} onChange={(e) => setRsvpAttending(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-sm text-ink outline-none focus:border-gold">
+                  <option value="yes">{t.yesAttending}</option>
+                  <option value="no">{t.notAttending}</option>
+                </select>
+              </div>
+              {rsvpAttending === "yes" ? (
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-sage-deep" htmlFor="rsvp-count">{t.guestCount}</label>
+                  <input id="rsvp-count" type="number" min={1} max={50} value={rsvpCount}
+                    onChange={(e) => setRsvpCount(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-sm text-ink outline-none focus:border-gold" />
+                </div>
+              ) : null}
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-sage-deep" htmlFor="rsvp-note">{t.note}</label>
+                <textarea id="rsvp-note" rows={2} value={rsvpNote} onChange={(e) => setRsvpNote(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-sm text-ink outline-none focus:border-gold" />
+              </div>
+            </div>
+            <div className="mt-4 text-center">
+              <button type="button" onClick={submitRsvp}
+                className="rounded-full bg-sage-deep px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-sage">
+                {t.saveRsvp}
+              </button>
+              {rsvpMessage ? (
+                <p aria-live="polite" className="mt-3 text-sm font-semibold text-sage-deep">{rsvpMessage}</p>
+              ) : null}
+            </div>
+          </section>
         </div>
       ) : null}
     </div>
