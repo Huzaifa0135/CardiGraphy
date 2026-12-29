@@ -76,7 +76,7 @@ export default function PlansWallet() {
             <p className="mt-2 font-serif text-3xl text-sage-deep">
               {plan.priceRs === 0 ? "Free" : `Rs ${plan.priceRs.toLocaleString("en-PK")}`}
             </p>
-            <p className="text-xs text-ink/60">{plan.period}</p>
+            <p className="text-xs text-ink/70">{plan.period}</p>
             <p className="mt-3 text-sm font-semibold text-ink/85">
               {plan.tokens.toLocaleString("en-PK")} tokens
             </p>
@@ -101,7 +101,7 @@ export default function PlansWallet() {
       <div className="mt-8 grid gap-5 lg:grid-cols-2">
         <section className="rounded-3xl border border-sage/25 bg-white/60 p-5">
           <h2 className="font-serif text-xl text-sage-deep">What tokens cost</h2>
-          <p className="mt-1 text-xs text-ink/60">
+          <p className="mt-1 text-xs text-ink/70">
             Every cost is shown before you spend. Creating, editing,
             previewing and basic guest-link sharing stay free.
           </p>
@@ -118,7 +118,7 @@ export default function PlansWallet() {
         <section className="rounded-3xl border border-sage/25 bg-white/60 p-5">
           <h2 className="font-serif text-xl text-sage-deep">Wallet history</h2>
           {wallet.ledger.length === 0 ? (
-            <p className="mt-2 text-sm text-ink/65">No token activity yet.</p>
+            <p className="mt-2 text-sm text-ink/70">No token activity yet.</p>
           ) : (
             <ul className="mt-3 max-h-64 divide-y divide-sage/15 overflow-y-auto text-sm">
               {wallet.ledger.map((entry, i) => (
@@ -126,7 +126,7 @@ export default function PlansWallet() {
                   key={`${entry.at}-${i}`}
                   className="flex items-center justify-between gap-3 py-2.5"
                 >
-                  <span className="text-ink/80">{entry.label}</span>
+                  <span className="min-w-0 break-words text-ink/80">{entry.label}</span>
                   <strong className={entry.delta >= 0 ? "text-sage-deep" : "text-gold-deep"}>
                     {entry.delta >= 0 ? "+" : ""}
                     {entry.delta}

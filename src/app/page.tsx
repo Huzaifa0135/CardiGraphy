@@ -54,8 +54,8 @@ const PLANS = [
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
+    <main id="main-content" className="min-h-screen">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-5">
         <p className="font-serif text-2xl font-semibold text-sage-deep">
           Cardi<span className="text-gold">Graphy</span>
         </p>
@@ -142,7 +142,7 @@ export default function Home() {
                 className="rounded-3xl border border-sage/25 bg-white/60 p-6"
               >
                 <h3 className="font-serif text-lg text-sage-deep">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink/72">{f.text}</p>
+                <p className="mt-2 text-sm leading-relaxed text-ink/75">{f.text}</p>
               </article>
             ))}
           </div>
@@ -181,7 +181,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="py-8 text-center text-xs text-ink/60">
+      <footer className="py-8 text-center text-xs text-ink/70">
         CardiGraphy — a 3D motion card of any type, shared by one link.
       </footer>
     </main>

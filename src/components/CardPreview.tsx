@@ -54,7 +54,11 @@ export default function CardPreview({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={draft.photo}
-            alt="Card photo"
+            alt={`Photo on the card for ${draft.title || "the occasion"}`}
+            width={112}
+            height={112}
+            loading="lazy"
+            decoding="async"
             className="mx-auto mt-4 h-28 w-28 rounded-full object-cover"
             style={{ boxShadow: `0 0 0 3px ${palette.paper}, 0 0 0 5px ${accent}` }}
           />
@@ -72,17 +76,17 @@ export default function CardPreview({
           </div>
         )}
 
-        <p className="mt-4 text-sm italic" style={{ color: palette.mid }}>
+        <p className="card-text-wrap mt-4 text-sm italic" style={{ color: palette.deep }}>
           {draft.guest || "Dear Guest"}
         </p>
         <h3
-          className="mt-1 text-3xl font-semibold leading-tight"
+          className="card-text-wrap mt-1 text-3xl font-semibold leading-tight"
           style={{ color: palette.deep }}
         >
           {draft.title || "Your names here"}
         </h3>
         {draft.subtitle ? (
-          <p className="mt-1 text-sm italic" style={{ color: accent }}>
+          <p className="card-text-wrap mt-1 text-sm italic" style={{ color: palette.deep }}>
             {draft.subtitle}
           </p>
         ) : null}
@@ -93,7 +97,7 @@ export default function CardPreview({
           style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }}
         />
 
-        <p className="mx-auto max-w-sm text-sm leading-relaxed text-ink/80">
+        <p className="card-text-wrap mx-auto max-w-sm text-sm leading-relaxed text-ink/80">
           {draft.wording}
         </p>
 
@@ -103,11 +107,11 @@ export default function CardPreview({
           </p>
         ) : null}
         {draft.venue ? (
-          <p className="mt-1 text-sm text-ink/70">{draft.venue}</p>
+          <p className="card-text-wrap mt-1 text-sm text-ink/70">{draft.venue}</p>
         ) : null}
 
         <p
-          className="mt-5 text-[0.62rem] uppercase tracking-[0.3em] text-ink/50"
+          className="mt-5 text-[0.62rem] uppercase tracking-[0.3em] text-ink/70"
           style={{ fontFamily: "Inter, system-ui, sans-serif" }}
         >
           {draft.scene} · CardiGraphy

@@ -84,7 +84,14 @@ function useTuneMusic(tuneId: string) {
     setPlaying(true);
   }, [tuneId]);
 
-  useEffect(() => stop, [stop]);
+  useEffect(
+    () => () => {
+      stop();
+      void ctxRef.current?.close().catch(() => undefined);
+      ctxRef.current = null;
+    },
+    [stop],
+  );
   return { playing, start, stop };
 }
 
@@ -114,7 +121,15 @@ export default function GuestCard() {
   const [rsvpMessage, setRsvpMessage] = useState("");
   const t = labelsFor(lang);
   const dragging = useRef<{ px: number; py: number } | null>(null);
+  const replayTimer = useRef<number | null>(null);
   const music = useTuneMusic(card?.musicChoice ?? "soft-piano");
+
+  useEffect(
+    () => () => {
+      if (replayTimer.current !== null) window.clearTimeout(replayTimer.current);
+    },
+    [],
+  );
 
   // The guest page reads ONLY the link data — no draft/localStorage needed,
   // so the same link opens correctly on any phone.
@@ -127,6 +142,8 @@ export default function GuestCard() {
       if (decoded?.guestName) setRsvpName(decoded.guestName);
       setChecked(true);
       setOpen(false);
+      setTilt({ x: 0, y: 0 });
+      music.stop();
     };
     read();
     window.addEventListener("hashchange", read);
@@ -150,9 +167,11 @@ export default function GuestCard() {
   }, []);
 
   useEffect(() => {
+    if (!open) return;
+    setNow(new Date());
     const t = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(t);
-  }, []);
+  }, [open]);
 
   const events = useMemo(() => parseEvents(card?.events ?? ""), [card]);
   const countdown = useMemo(
@@ -191,7 +210,7 @@ export default function GuestCard() {
   };
 
   if (!checked) {
-    return <p className="py-20 text-center text-sm text-ink/65">Opening your card…</p>;
+    return <p className="py-20 text-center text-sm text-ink/70">Opening your card…</p>;
   }
 
   if (!card) {
@@ -235,9 +254,11 @@ export default function GuestCard() {
   };
 
   const replay = () => {
+    if (replayTimer.current !== null) window.clearTimeout(replayTimer.current);
     setOpen(false);
     setTilt({ x: 0, y: 0 });
-    window.setTimeout(() => {
+    replayTimer.current = window.setTimeout(() => {
+      replayTimer.current = null;
       setOpen(true);
       music.start();
     }, 650);
@@ -290,11 +311,27 @@ export default function GuestCard() {
         <div
           role="button"
           tabIndex={0}
-          aria-label={open ? "Opened invitation card" : "Tap anywhere to open the envelope"}
+          aria-expanded={open}
+          aria-label={
+            open
+              ? "Opened invitation card. Use arrow keys to tilt the card."
+              : "Tap anywhere to open the envelope"
+          }
           className={`envelope ${open ? "is-open" : ""}`}
           onClick={handleOpen}
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") handleOpen();
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault(); // Space must open, not scroll the page
+              handleOpen();
+            }
+            // Keyboard alternative to drag-rotate once the card is open.
+            if (open && e.key.startsWith("Arrow")) {
+              e.preventDefault();
+              setTilt((t) => ({
+                x: Math.max(-12, Math.min(12, t.x + (e.key === "ArrowUp" ? 3 : e.key === "ArrowDown" ? -3 : 0))),
+                y: Math.max(-18, Math.min(18, t.y + (e.key === "ArrowRight" ? 4 : e.key === "ArrowLeft" ? -4 : 0))),
+              }));
+            }
           }}
         >
           {!lite && PETALS.map((p, i) => (
@@ -336,16 +373,16 @@ export default function GuestCard() {
             </div>
             <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
               {card.subtitle ? (
-                <p className="reveal-line text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep" style={{ transitionDelay: "2s" }}>
+                <p className="reveal-line card-text-wrap max-w-full text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep" style={{ transitionDelay: "2s" }}>
                   {card.subtitle}
                 </p>
               ) : null}
-              <h1 className="reveal-line mt-3 font-serif text-3xl leading-tight text-sage-deep sm:text-4xl" style={{ transitionDelay: "2.15s" }}>
+              <h1 className="reveal-line card-text-wrap mt-3 max-w-full font-serif text-3xl leading-tight text-sage-deep sm:text-4xl" style={{ transitionDelay: "2.15s" }}>
                 {card.title}
               </h1>
               <div className="reveal-line mt-4 h-px w-24 bg-gold/70" style={{ transitionDelay: "2.3s" }} />
               {card.wording ? (
-                <p className="reveal-line mt-4 font-serif text-base italic text-ink/80" style={{ transitionDelay: "2.45s" }}>
+                <p className="reveal-line card-text-wrap mt-4 max-w-full font-serif text-base italic text-ink/80" style={{ transitionDelay: "2.45s" }}>
                   {card.wording}
                 </p>
               ) : null}
@@ -355,7 +392,7 @@ export default function GuestCard() {
                 </p>
               ) : null}
               {card.venue ? (
-                <p className="reveal-line mt-1 text-xs text-ink/70" style={{ transitionDelay: "2.75s" }}>
+                <p className="reveal-line card-text-wrap mt-1 max-w-full text-xs text-ink/70" style={{ transitionDelay: "2.75s" }}>
                   {card.venue}
                 </p>
               ) : null}
@@ -364,7 +401,7 @@ export default function GuestCard() {
 
           {!open && (
             <div className="absolute inset-x-0 bottom-[13%] z-[6] text-center">
-              <p className="font-serif text-lg italic text-ivory drop-shadow">
+              <p className="card-text-wrap px-4 font-serif text-lg italic text-ivory drop-shadow">
                 {card.guestName ? t.forGuest(card.guestName) : card.guest || t.dearGuest}
               </p>
               <p className="mt-2 inline-block rounded-full bg-ink/35 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-ivory backdrop-blur">
@@ -377,7 +414,7 @@ export default function GuestCard() {
         <div className="mt-40 flex flex-wrap items-center justify-center gap-3 sm:mt-48">
           {open ? (
             <>
-              <span className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-ivory px-4 py-2 text-xs font-semibold text-gold-deep">
+              <span aria-live="polite" className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-ivory px-4 py-2 text-xs font-semibold text-gold-deep">
                 {music.playing ? (
                   <>
                     <span className="flex items-end gap-[3px]" aria-hidden="true">
@@ -393,6 +430,7 @@ export default function GuestCard() {
               </span>
               <button
                 type="button"
+                aria-pressed={music.playing}
                 onClick={() => (music.playing ? music.stop() : music.start())}
                 className="rounded-full bg-sage-deep px-5 py-2 text-sm font-semibold text-ivory transition hover:bg-sage"
               >
@@ -405,10 +443,10 @@ export default function GuestCard() {
               >
                 {t.replay}
               </button>
-              {!lite && <span className="text-xs text-ink/60">{t.dragHint}</span>}
+              {!lite && <span className="text-xs text-ink/70">{t.dragHint}</span>}
             </>
           ) : (
-            <p className="text-sm text-ink/65">{t.oneLink}</p>
+            <p className="text-sm text-ink/70">{t.oneLink}</p>
           )}
         </div>
       </div>
@@ -421,7 +459,7 @@ export default function GuestCard() {
                 {countdown.passed ? t.celebrationBegun : t.countingDown}
               </h2>
               {!countdown.passed ? (
-                <div className="mt-4 flex justify-center gap-3">
+                <div className="mt-4 flex justify-center gap-2 sm:gap-3">
                   {(
                     [
                       [t.days, countdown.days],
@@ -430,9 +468,9 @@ export default function GuestCard() {
                       [t.seconds, countdown.seconds],
                     ] as const
                   ).map(([label, value]) => (
-                    <div key={label} className="w-16 rounded-2xl bg-sage-paper/70 px-2 py-3">
+                    <div key={label} className="w-14 min-w-0 rounded-2xl bg-sage-paper/70 px-1 py-3 sm:w-16 sm:px-2">
                       <p className="font-serif text-2xl text-sage-deep">{value}</p>
-                      <p className="text-[0.65rem] font-semibold uppercase tracking-widest text-ink/60">{label}</p>
+                      <p className="text-[0.65rem] font-semibold uppercase tracking-widest text-ink/70">{label}</p>
                     </div>
                   ))}
                 </div>
@@ -500,19 +538,19 @@ export default function GuestCard() {
 
           <section className="rounded-3xl border border-gold/40 bg-white/60 p-6">
             <h2 className="text-center font-serif text-xl text-sage-deep">{t.rsvpTitle}</h2>
-            <p className="mx-auto mt-2 max-w-xl text-center text-xs leading-relaxed text-ink/65">
+            <p className="mx-auto mt-2 max-w-xl text-center text-xs leading-relaxed text-ink/70">
               {t.rsvpDemoNote}
             </p>
             <div className="mx-auto mt-4 grid max-w-xl gap-4 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-sage-deep" htmlFor="rsvp-name">{t.yourName}</label>
                 <input id="rsvp-name" value={rsvpName} onChange={(e) => setRsvpName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-sm text-ink outline-none focus:border-gold" />
+                  className="mt-1 w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-base text-ink sm:text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/40" />
               </div>
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-sage-deep" htmlFor="rsvp-attending">{t.attending}</label>
                 <select id="rsvp-attending" value={rsvpAttending} onChange={(e) => setRsvpAttending(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-sm text-ink outline-none focus:border-gold">
+                  className="mt-1 w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-base text-ink sm:text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/40">
                   <option value="yes">{t.yesAttending}</option>
                   <option value="no">{t.notAttending}</option>
                 </select>
@@ -522,13 +560,13 @@ export default function GuestCard() {
                   <label className="block text-xs font-semibold uppercase tracking-wider text-sage-deep" htmlFor="rsvp-count">{t.guestCount}</label>
                   <input id="rsvp-count" type="number" min={1} max={50} value={rsvpCount}
                     onChange={(e) => setRsvpCount(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-sm text-ink outline-none focus:border-gold" />
+                    className="mt-1 w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-base text-ink sm:text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/40" />
                 </div>
               ) : null}
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-sage-deep" htmlFor="rsvp-note">{t.note}</label>
                 <textarea id="rsvp-note" rows={2} value={rsvpNote} onChange={(e) => setRsvpNote(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-sm text-ink outline-none focus:border-gold" />
+                  className="mt-1 w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-base text-ink sm:text-sm outline-none focus:border-gold focus:ring-2 focus:ring-gold/40" />
               </div>
             </div>
             <div className="mt-4 text-center">

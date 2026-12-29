@@ -67,7 +67,14 @@ function useSoftMusic() {
     setPlaying(true);
   }, []);
 
-  useEffect(() => stop, [stop]);
+  useEffect(
+    () => () => {
+      stop();
+      void ctxRef.current?.close().catch(() => undefined);
+      ctxRef.current = null;
+    },
+    [stop],
+  );
   return { playing, start, stop };
 }
 
@@ -75,7 +82,15 @@ export default function EnvelopeHero() {
   const [open, setOpen] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const dragging = useRef<{ px: number; py: number } | null>(null);
+  const replayTimer = useRef<number | null>(null);
   const music = useSoftMusic();
+
+  useEffect(
+    () => () => {
+      if (replayTimer.current !== null) window.clearTimeout(replayTimer.current);
+    },
+    [],
+  );
 
   const handleOpen = () => {
     if (open) return;
@@ -84,9 +99,11 @@ export default function EnvelopeHero() {
   };
 
   const replay = () => {
+    if (replayTimer.current !== null) window.clearTimeout(replayTimer.current);
     setOpen(false);
     setTilt({ x: 0, y: 0 });
-    window.setTimeout(() => {
+    replayTimer.current = window.setTimeout(() => {
+      replayTimer.current = null;
       setOpen(true);
       music.start();
     }, 650);
@@ -97,11 +114,27 @@ export default function EnvelopeHero() {
       <div
         role="button"
         tabIndex={0}
-        aria-label={open ? "Opened invitation card" : "Tap anywhere to open the envelope"}
+        aria-expanded={open}
+        aria-label={
+          open
+            ? "Opened invitation card. Use arrow keys to tilt the card."
+            : "Tap anywhere to open the envelope"
+        }
         className={`envelope ${open ? "is-open" : ""}`}
         onClick={handleOpen}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") handleOpen();
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault(); // Space must open, not scroll the page
+            handleOpen();
+          }
+          // Keyboard alternative to drag-rotate once the card is open.
+          if (open && e.key.startsWith("Arrow")) {
+            e.preventDefault();
+            setTilt((t) => ({
+              x: Math.max(-12, Math.min(12, t.x + (e.key === "ArrowUp" ? 3 : e.key === "ArrowDown" ? -3 : 0))),
+              y: Math.max(-18, Math.min(18, t.y + (e.key === "ArrowRight" ? 4 : e.key === "ArrowLeft" ? -4 : 0))),
+            }));
+          }
         }}
       >
         {PETALS.map((p, i) => (
@@ -209,7 +242,7 @@ export default function EnvelopeHero() {
       <div className="mt-40 flex flex-wrap items-center justify-center gap-3 sm:mt-48">
         {open ? (
           <>
-            <span className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-ivory px-4 py-2 text-xs font-semibold text-gold-deep">
+            <span aria-live="polite" className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-ivory px-4 py-2 text-xs font-semibold text-gold-deep">
               {music.playing ? (
                 <>
                   <span className="flex items-end gap-[3px]" aria-hidden="true">
@@ -229,6 +262,7 @@ export default function EnvelopeHero() {
             </span>
             <button
               type="button"
+              aria-pressed={music.playing}
               onClick={() => (music.playing ? music.stop() : music.start())}
               className="rounded-full bg-sage-deep px-5 py-2 text-sm font-semibold text-ivory transition hover:bg-sage"
             >
@@ -241,10 +275,12 @@ export default function EnvelopeHero() {
             >
               Replay opening
             </button>
-            <span className="text-xs text-ink/60">Drag the card to rotate it in 3D</span>
+            <span className="text-xs text-ink/70">
+              Drag the card to rotate it in 3D, or focus it and use arrow keys
+            </span>
           </>
         ) : (
-          <p className="text-sm text-ink/65">
+          <p className="text-sm text-ink/70">
             This is how your guest receives the card — one link, no app, no account.
           </p>
         )}

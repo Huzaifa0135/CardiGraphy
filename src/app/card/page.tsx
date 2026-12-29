@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function CardPage() {
   return (
-    <main className="min-h-screen">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
+    <main id="main-content" className="min-h-screen">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-5">
         <Link href="/" className="font-serif text-2xl font-semibold text-sage-deep">
           Cardi<span className="text-gold">Graphy</span>
         </Link>
@@ -27,7 +27,7 @@ export default function CardPage() {
         <GuestCard />
       </section>
 
-      <footer className="py-8 text-center text-xs text-ink/60">
+      <footer className="py-8 text-center text-xs text-ink/70">
         CardiGraphy — a 3D motion card of any type, shared by one link.
       </footer>
     </main>

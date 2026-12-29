@@ -24,7 +24,7 @@ import {
 } from "@/lib/day5.mjs";
 
 const inputClass =
-  "w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-sm text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/30";
+  "w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-base text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/40 sm:text-sm";
 const labelClass =
   "block text-xs font-semibold uppercase tracking-wider text-sage-deep";
 
@@ -50,7 +50,7 @@ export default function SmartPrompt() {
 
   const shareLink = useMemo(() => {
     if (!draft || typeof window === "undefined") return "";
-    return `${window.location.origin}/card#${encodeCard(draft)}`;
+    return `${window.location.origin}/card#c=${encodeCard(draft)}`;
   }, [draft]);
 
   function build() {
@@ -198,7 +198,7 @@ export default function SmartPrompt() {
               </Link>
             </p>
           </div>
-          <p className="mt-2 text-xs text-ink/60">
+          <p className="mt-2 text-xs text-ink/70">
             Cost is shown before you spend. New accounts start with 30 free
             tokens. No real money is involved yet.
           </p>
@@ -218,7 +218,7 @@ export default function SmartPrompt() {
                   <li key={u}>{u}</li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-ink/60">
+              <p className="mt-2 text-xs text-ink/70">
                 Anything missed or wrong? Edit it below or in the Studio —
                 the card is fully yours.
               </p>
@@ -268,7 +268,7 @@ export default function SmartPrompt() {
                   New set · {TOKEN_COSTS.variations} tokens
                 </button>
               </div>
-              <p className="mt-1 text-xs text-ink/60">
+              <p className="mt-1 text-xs text-ink/70">
                 First set included with your build. Applying a variation is
                 free and never changes your words.
               </p>
@@ -280,6 +280,7 @@ export default function SmartPrompt() {
                     <button
                       key={`${v.paletteName}-${v.scene}-${v.font}`}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => applyVariation(v)}
                       className={`rounded-2xl border p-4 text-left transition hover:-translate-y-0.5 ${
                         active ? "border-gold bg-cream" : "border-sage/25 bg-ivory"
@@ -292,7 +293,7 @@ export default function SmartPrompt() {
                         ))}
                       </span>
                       <span className="mt-2 block font-serif text-base text-sage-deep">{v.name}</span>
-                      <span className="block text-xs text-ink/65">{v.scene}</span>
+                      <span className="block text-xs text-ink/70">{v.scene}</span>
                     </button>
                   );
                 })}
@@ -335,7 +336,7 @@ export default function SmartPrompt() {
         {draft ? (
           <CardPreview draft={draft} />
         ) : (
-          <div className="mx-auto grid min-h-80 w-full max-w-[340px] place-items-center rounded-t-full border border-dashed border-gold/50 bg-cream/50 px-8 text-center text-sm text-ink/60">
+          <div className="mx-auto grid min-h-80 w-full max-w-[340px] place-items-center rounded-t-full border border-dashed border-gold/50 bg-cream/50 px-8 text-center text-sm text-ink/70">
             Your arch card preview will appear here after you build it.
           </div>
         )}

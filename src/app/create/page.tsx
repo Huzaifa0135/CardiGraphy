@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 
 export default function CreatePage() {
   return (
-    <main className="min-h-screen">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
+    <main id="main-content" className="min-h-screen">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-5">
         <Link href="/" className="font-serif text-2xl font-semibold text-sage-deep">
           Cardi<span className="text-gold">Graphy</span>
         </Link>
-        <nav className="flex gap-5 text-sm font-medium text-ink/75">
+        <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-ink/75">
           <Link href="/templates" className="hover:text-sage-deep">Templates</Link>
           <Link href="/create" className="text-sage-deep">Smart Prompt</Link>
           <Link href="/studio" className="hover:text-sage-deep">Studio</Link>

@@ -26,6 +26,35 @@ body {
   overflow-x: hidden;
 }
 
+/* ---------- Day 6 polish: focus, tap targets, wrapping ---------- */
+:focus-visible {
+  outline: 3px solid var(--gold-deep);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.envelope:focus-visible {
+  outline-offset: 6px;
+}
+
+/* Comfortable touch targets on phones/tablets without changing desktop. */
+@media (pointer: coarse) {
+  button,
+  nav a {
+    min-height: 44px;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* Long names / venues / Urdu lines wrap inside the arch card. */
+.card-text-wrap {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
 /* ---------- Envelope hero (approved test-space experience) ---------- */
 .envelope-stage {
   perspective: 1400px;
@@ -33,7 +62,7 @@ body {
 
 .envelope {
   position: relative;
-  width: min(92vw, 560px);
+  width: min(100%, 560px);
   aspect-ratio: 8 / 5.4;
   margin-inline: auto;
   transform-style: preserve-3d;
@@ -237,15 +266,25 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .envelope-flap,
   .arch-card,
-  .reveal-line {
+  .reveal-line,
+  .wax-seal,
+  .card-preview {
     transition-duration: 0.01s;
     transition-delay: 0s;
   }
   .petal,
-  .wax-seal::after {
+  .wax-seal::after,
+  .envelope.is-open .arch-card::before,
+  .eq-bar {
     animation: none;
+  }
+  .eq-bar {
+    height: 10px;
   }
 }
 
