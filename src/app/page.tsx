@@ -32,23 +32,23 @@ const FEATURES = [
     text: "Correct Urdu shaping with Urdu, Roman Urdu and English versions, plus a mistake checker for dates and spelling.",
   },
   {
-    title: "AI prompt and variations",
-    text: "Describe your card and get an editable design from approved templates, with four variations to choose from.",
+    title: "Smart Prompt and variations",
+    text: "Describe your card and get an editable design from approved templates, with four variations to choose from. (Smart Prompt builder — real AI generation arrives when an AI service is connected.)",
   },
 ];
 
 const PLANS = [
   {
-    name: "Free",
-    text: "Start free: create, edit and preview cards with free tokens and basic templates.",
+    name: "Free · 30 tokens",
+    text: "Start free: create, edit and preview cards with 30 free tokens and basic templates.",
   },
   {
     name: "Tokens",
-    text: "Spend tokens only on premium actions — publish a 3D card, AI design, RSVP + QR, HD export. Cost is shown before you spend.",
+    text: "Spend tokens only on premium actions — Smart Prompt build 10, new variations 5, premium publish 20. Cost is shown before you spend.",
   },
   {
     name: "Weekly · Monthly · Yearly",
-    text: "Buy token plans for a small amount: a week for one event, a month for designers, a year for shops and businesses.",
+    text: "Draft prices: Weekly Rs 299 / 100 tokens, Monthly Rs 799 / 400, Yearly Rs 4,999 / 6,000 — final prices still to be decided.",
   },
 ];
 
@@ -61,10 +61,11 @@ export default function Home() {
         </p>
         <nav className="hidden gap-7 text-sm font-medium text-ink/75 sm:flex">
           <Link href="/templates" className="hover:text-sage-deep">Templates</Link>
+          <Link href="/create" className="hover:text-sage-deep">Smart Prompt</Link>
           <Link href="/studio" className="hover:text-sage-deep">Studio</Link>
           <Link href="/card" className="hover:text-sage-deep">Guest card</Link>
           <a href="#features" className="hover:text-sage-deep">Features</a>
-          <a href="#plans" className="hover:text-sage-deep">Tokens &amp; plans</a>
+          <Link href="/plans" className="hover:text-sage-deep">Tokens &amp; plans</Link>
         </nav>
         <Link
           href="/templates"
@@ -169,6 +170,14 @@ export default function Home() {
               </article>
             ))}
           </div>
+          <p className="mt-8 text-center">
+            <Link
+              href="/plans"
+              className="rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-gold-light"
+            >
+              See token plans &amp; your wallet
+            </Link>
+          </p>
         </div>
       </section>
 

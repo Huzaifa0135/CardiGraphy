@@ -60,12 +60,23 @@ Mark a task done only when verified (build/tests/visual/GitHub state).
       pending huzaifa/Day 6; PR created, merged only after checks pass
 
 ## Day 5 — Mon 28 Dec · feat/day5-ai-tokens-plans
-- [ ] AI prompt-to-card producing an editable card
-- [ ] Four design variations
-- [ ] Free tokens, token costs before premium actions, token wallet
-- [ ] Weekly/monthly/yearly token plans page (prices: huzaifa's decision)
-- [ ] Publish/share card link
-- [ ] Build/tests/visual pass, PR, report 8 PM, push before 11:59 PM
+- [x] Smart Prompt prompt-to-card producing an editable card (honest route:
+      no AI service chosen yet, so clearly labelled Smart Prompt builder —
+      keyword parser incl. Roman Urdu over approved templates, not real AI;
+      shows what it understood, /create)
+- [x] Four design variations (first set included, new set 5 tokens,
+      applying free and never changes the user's words)
+- [x] Free tokens (30), token costs shown before premium actions
+      (build 10 / variations 5 / premium publish 20), on-device demo token
+      wallet with ledger (no payments/accounts yet, labelled demo)
+- [x] Weekly/monthly/yearly token plans page /plans (draft/test prices
+      Rs 299/100, Rs 799/400, Rs 4,999/6,000 labelled draft; final prices
+      huzaifa's decision; demo-token preview, no payment taken)
+- [x] Publish/share card link (free basic guest link + WhatsApp share from
+      /create, open-in-Studio; premium publish arrives with accounts phase)
+- [x] Build/typecheck/tests pass (35/35), rendered HTML verified
+      (/, /create, /plans); screenshot check still pending huzaifa/Day 6;
+      PR created, merged only after checks pass
 
 ## Day 6 — Tue 29 Dec · feat/day6-polish-qa
 - [ ] Responsive check phone/tablet/desktop, animation timing polish
