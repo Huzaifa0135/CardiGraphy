@@ -75,14 +75,35 @@ Mark a task done only when verified (build/tests/visual/GitHub state).
 - [x] Publish/share card link (free basic guest link + WhatsApp share from
       /create, open-in-Studio; premium publish arrives with accounts phase)
 - [x] Build/typecheck/tests pass (35/35), rendered HTML verified
-      (/, /create, /plans); screenshot check still pending huzaifa/Day 6;
-      PR created, merged only after checks pass
+      (/, /create, /plans); screenshot check still pending huzaifa/Day 6
+- [ ] Branch pushed, PR created and merged — NOT done: Day 5 code is
+      complete locally only; GitHub write approval keeps restarting
+      (branch feat/day5-ai-tokens-plans confirmed absent on GitHub,
+      checked 29 Dec). Push Day 5 + Day 6 together once approval works.
 
 ## Day 6 — Tue 29 Dec · feat/day6-polish-qa
-- [ ] Responsive check phone/tablet/desktop, animation timing polish
-- [ ] Accessibility, image optimization, performance
-- [ ] Full test pass and bug fixes
-- [ ] PR, report 8 PM, push before 11:59 PM
+- [x] SDD spec specs/006-polish-qa/spec.md with acceptance criteria
+- [x] Responsive fixes by code audit (envelope fits padded container,
+      headers wrap, countdown fits 320px, long names/Urdu wrap, 44px
+      coarse-pointer targets, 16px phone form text); viewport/theme-color/
+      OG metadata. Screenshot check NOT done — no headless browser in
+      the build environment; visual verification still pending huzaifa
+- [x] Animation/replay robustness (replay timer cleared, music context
+      closed on unmount, new guest link resets tilt/music) and
+      prefers-reduced-motion covering petals/light-sweep/equalizer/scroll;
+      timing sequence itself unchanged from the approved version
+- [x] Accessibility: focus-visible outlines, skip link + main landmarks,
+      envelope aria-expanded + Space without scroll + arrow-key tilt,
+      music aria-live/aria-pressed, small-text contrast to AA within the
+      approved palette (gold logo/headline 2.91:1 left for huzaifa's
+      decision — see spec 006)
+- [x] Image optimization: uploaded photo downscaled (max 800px) to WebP
+      with JPEG fallback; img width/height/lazy/async; QR debounced;
+      countdown timer only while open; music object URLs revoked
+- [x] Bug fix: Smart Prompt share link was missing the #c= payload and
+      opened the "damaged link" page; regression-tested in day6 tests
+- [ ] PR, report 8 PM, push before 11:59 PM — push blocked on the same
+      GitHub write approval as Day 5; code ready locally, not pushed
 
 ## Day 7 — Wed 30 Dec · feat/day7-completion
 - [ ] Final acceptance check against every spec criterion

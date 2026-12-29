@@ -38,7 +38,7 @@ function loadDrafts(): CardDraft[] {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-sm text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/30";
+  "w-full rounded-xl border border-sage/35 bg-white/80 px-3 py-2.5 text-base text-ink outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/40 sm:text-sm";
 const labelClass = "block text-xs font-semibold uppercase tracking-wider text-sage-deep";
 
 export default function StudioEditor() {
@@ -118,6 +118,16 @@ export default function StudioEditor() {
 
   useEffect(() => stopTune, [stopTune]);
 
+  // Revoke the uploaded-music object URL when leaving the studio.
+  const musicUrlRef = useRef("");
+  musicUrlRef.current = musicUrl;
+  useEffect(
+    () => () => {
+      if (musicUrlRef.current) URL.revokeObjectURL(musicUrlRef.current);
+    },
+    [],
+  );
+
   const playTune = (tuneId: string) => {
     if (playingTune === tuneId) {
       stopTune();
@@ -157,7 +167,39 @@ export default function StudioEditor() {
   const onPhoto = (file: File | undefined) => {
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => update({ photo: String(reader.result ?? "") });
+    reader.onload = () => {
+      const original = String(reader.result ?? "");
+      // Day 6 image optimization: shrink big phone photos (max 800px) and
+      // re-encode as WebP with JPEG fallback, so drafts stop filling
+      // localStorage with multi-megabyte originals. Any failure keeps the
+      // original photo — the creator never loses their picture.
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight));
+          if (scale >= 1 && file.size < 300_000) {
+            update({ photo: original });
+            return;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("no canvas");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const webp = canvas.toDataURL("image/webp", 0.82);
+          update({
+            photo: webp.startsWith("data:image/webp")
+              ? webp
+              : canvas.toDataURL("image/jpeg", 0.85),
+          });
+        } catch {
+          update({ photo: original });
+        }
+      };
+      img.onerror = () => update({ photo: original });
+      img.src = original;
+    };
     reader.readAsDataURL(file);
   };
 
@@ -200,6 +242,7 @@ export default function StudioEditor() {
 
   const loadDraft = (saved: CardDraft) => {
     stopTune();
+    if (musicUrl) URL.revokeObjectURL(musicUrl);
     setDraft({ ...draftFromTemplate(TEMPLATES[0]), ...saved, story: saved.story ?? "", events: saved.events ?? "" });
     setMusicUrl("");
     setMessage(
@@ -220,6 +263,7 @@ export default function StudioEditor() {
     const template = TEMPLATES.find((t) => t.id === id);
     if (!template) return;
     stopTune();
+    if (musicUrl) URL.revokeObjectURL(musicUrl);
     setDraft(draftFromTemplate(template));
     setMusicUrl("");
     setMessage(`Started from the ${template.name} template.`);
@@ -234,6 +278,7 @@ export default function StudioEditor() {
   useEffect(() => {
     if (!origin) return;
     let cancelled = false;
+    const timer = window.setTimeout(() => {
     QRCode.toDataURL(qrPayload(personalLink), {
       width: 320,
       margin: 2,
@@ -241,7 +286,8 @@ export default function StudioEditor() {
     })
       .then((url) => { if (!cancelled) setQrDataUrl(url); })
       .catch(() => { if (!cancelled) setQrDataUrl(""); });
-    return () => { cancelled = true; };
+    }, 300);
+    return () => { cancelled = true; window.clearTimeout(timer); };
   }, [origin, personalLink]);
 
   const saveRsvpLog = (next: RsvpEntry[]) => {
@@ -317,7 +363,7 @@ export default function StudioEditor() {
                 </option>
               ))}
             </select>
-            <p className="mt-2 text-xs text-ink/60">
+            <p className="mt-2 text-xs text-ink/70">
               Switching template starts fresh wording for that card type.{" "}
               <Link href="/templates" className="font-semibold text-gold-deep underline">
                 Browse the gallery
@@ -381,7 +427,7 @@ export default function StudioEditor() {
               <textarea id="events" rows={3} className={`${inputClass} mt-1`} value={draft.events}
                 placeholder={"Mehndi | 2027-02-12 | 18:00 | Family home lawn\nWedding | 2027-02-14 | 19:00 | Rose Garden Hall"}
                 onChange={(e) => update({ events: e.target.value })} />
-              <p className="mt-1 text-xs text-ink/60">Format: Name | date | time | venue — extra parts are optional.</p>
+              <p className="mt-1 text-xs text-ink/70">Format: Name | date | time | venue — extra parts are optional.</p>
             </div>
           </div>
         </section>
@@ -477,14 +523,17 @@ export default function StudioEditor() {
                 }`}>
                 <div>
                   <p className="text-sm font-semibold text-sage-deep">{tune.name}</p>
-                  <p className="text-xs text-ink/65">{tune.note}</p>
+                  <p className="text-xs text-ink/70">{tune.note}</p>
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  <button type="button" onClick={() => playTune(tune.id)}
+                  <button type="button" aria-pressed={playingTune === tune.id}
+                    aria-label={`${playingTune === tune.id ? "Stop" : "Preview"} ${tune.name}`}
+                    onClick={() => playTune(tune.id)}
                     className="rounded-full border border-sage/40 px-3 py-1.5 text-xs font-semibold text-sage-deep hover:border-gold">
                     {playingTune === tune.id ? "Stop" : "Preview"}
                   </button>
-                  <button type="button"
+                  <button type="button" aria-pressed={draft.musicChoice === tune.id}
+                    aria-label={`Choose ${tune.name} as card music`}
                     onClick={() => update({ musicChoice: tune.id, musicFileName: "" })}
                     className="rounded-full bg-sage-deep px-3 py-1.5 text-xs font-semibold text-ivory hover:bg-sage">
                     {draft.musicChoice === tune.id ? "Chosen" : "Choose"}
@@ -502,7 +551,7 @@ export default function StudioEditor() {
             {draft.musicChoice === "upload" && draft.musicFileName ? (
               <div className="mt-3">
                 <p className="text-sm text-ink/75">
-                  Chosen: <span className="font-semibold">{draft.musicFileName}</span>
+                  Chosen: <span className="break-all font-semibold">{draft.musicFileName}</span>
                 </p>
                 {musicUrl ? (
                   <audio controls src={musicUrl} className="mt-2 w-full">
@@ -535,7 +584,7 @@ export default function StudioEditor() {
               Open guest preview
             </a>
           </div>
-          <p className="mt-3 text-xs leading-relaxed text-ink/65">
+          <p className="mt-3 text-xs leading-relaxed text-ink/70">
             Honest note: your uploaded photo and uploaded music file stay on
             this device for now and cannot travel inside a link. The shared
             link uses the template art and{" "}
@@ -553,7 +602,7 @@ export default function StudioEditor() {
                   <li key={w.code}>{w.message}</li>
                 ))}
               </ul>
-              <p className="mt-1 text-xs text-ink/60">
+              <p className="mt-1 text-xs text-ink/70">
                 Warnings only — you can still copy the link after confirming.
               </p>
             </div>
@@ -567,7 +616,7 @@ export default function StudioEditor() {
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep">
               QR pass
             </p>
-            <p className="mt-2 font-serif text-xl text-sage-deep">{draft.title || "Your card"}</p>
+            <p className="card-text-wrap mt-2 font-serif text-xl text-sage-deep">{draft.title || "Your card"}</p>
             {draft.guestName ? (
               <p className="mt-1 font-serif italic text-ink/75">For {draft.guestName}</p>
             ) : null}
@@ -581,12 +630,16 @@ export default function StudioEditor() {
               <img
                 src={qrDataUrl}
                 alt={`QR code opening the personal card link${draft.guestName ? ` for ${draft.guestName}` : ""}`}
+                width={176}
+                height={176}
+                loading="lazy"
+                decoding="async"
                 className="mx-auto mt-4 h-44 w-44 rounded-2xl border border-sage/30"
               />
             ) : (
-              <p className="mt-4 text-sm text-ink/60">Preparing QR pass…</p>
+              <p className="mt-4 text-sm text-ink/70">Preparing QR pass…</p>
             )}
-            <p className="mx-auto mt-3 max-w-sm text-xs leading-relaxed text-ink/65">
+            <p className="mx-auto mt-3 max-w-sm text-xs leading-relaxed text-ink/70">
               Scanning this QR opens {draft.guestName ? `${draft.guestName}'s` : "the guest's"}{" "}
               personal card link. It is not a door check-in yet — check-in
               comes with accounts in a later phase.
@@ -671,18 +724,18 @@ export default function StudioEditor() {
                     <p className="text-sm font-semibold text-sage-deep">
                       {entry.name} — {entry.attending ? `coming (${entry.count})` : "not attending"}
                     </p>
-                    {entry.note ? <p className="text-xs text-ink/60">{entry.note}</p> : null}
+                    {entry.note ? <p className="text-xs text-ink/70">{entry.note}</p> : null}
                   </div>
                   <button type="button"
                     onClick={() => saveRsvpLog(rsvpLog.filter((e) => e.id !== entry.id))}
-                    className="shrink-0 text-sm font-semibold text-ink/60 underline">
+                    className="shrink-0 text-sm font-semibold text-ink/70 underline">
                     Delete
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-2 text-sm text-ink/65">No replies logged yet.</p>
+            <p className="mt-2 text-sm text-ink/70">No replies logged yet.</p>
           )}
         </section>
 
@@ -699,7 +752,7 @@ export default function StudioEditor() {
               Save draft
             </button>
           </div>
-          <p className="mt-2 text-xs text-ink/60">
+          <p className="mt-2 text-xs text-ink/70">
             Drafts are saved on this device. Your current work also autosaves
             and comes back when you return.
           </p>
@@ -708,9 +761,9 @@ export default function StudioEditor() {
               {drafts.map((saved) => (
                 <li key={saved.id}
                   className="flex items-center justify-between gap-3 rounded-2xl border border-sage/30 bg-white/70 px-4 py-3">
-                  <div>
-                    <p className="text-sm font-semibold text-sage-deep">{saved.name}</p>
-                    <p className="text-xs text-ink/60">
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-semibold text-sage-deep">{saved.name}</p>
+                    <p className="text-xs text-ink/70">
                       {saved.type} ·{" "}
                       {new Date(saved.updatedAt).toLocaleString()}
                     </p>
@@ -719,13 +772,13 @@ export default function StudioEditor() {
                     <button type="button" onClick={() => loadDraft(saved)}
                       className="text-gold-deep underline">Open</button>
                     <button type="button" onClick={() => deleteDraft(saved.id)}
-                      className="text-ink/60 underline">Delete</button>
+                      className="text-ink/70 underline">Delete</button>
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-sm text-ink/65">No saved drafts yet.</p>
+            <p className="mt-3 text-sm text-ink/70">No saved drafts yet.</p>
           )}
         </section>
 
@@ -761,7 +814,7 @@ export default function StudioEditor() {
           <div className="mt-5">
             <CardPreview draft={draft} wide={previewMode === "desktop"} />
           </div>
-          <p className="mt-4 text-center text-xs text-ink/60">
+          <p className="mt-4 text-center text-xs text-ink/70">
             This arch card is what rises out of the sealed envelope on your
             guest&apos;s link.
           </p>

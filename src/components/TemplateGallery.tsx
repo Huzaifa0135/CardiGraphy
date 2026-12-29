@@ -39,7 +39,7 @@ export default function TemplateGallery() {
         ))}
       </div>
 
-      <p className="mt-4 text-center text-sm text-ink/65" aria-live="polite">
+      <p className="mt-4 text-center text-sm text-ink/70" aria-live="polite">
         {shown.length} template{shown.length === 1 ? "" : "s"}
         {filter === "All" ? " for any card type" : ` for ${filter}`}
       </p>
