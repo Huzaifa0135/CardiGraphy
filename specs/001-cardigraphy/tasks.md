@@ -76,10 +76,9 @@ Mark a task done only when verified (build/tests/visual/GitHub state).
       /create, open-in-Studio; premium publish arrives with accounts phase)
 - [x] Build/typecheck/tests pass (35/35), rendered HTML verified
       (/, /create, /plans); screenshot check still pending huzaifa/Day 6
-- [ ] Branch pushed, PR created and merged — NOT done: Day 5 code is
-      complete locally only; GitHub write approval keeps restarting
-      (branch feat/day5-ai-tokens-plans confirmed absent on GitHub,
-      checked 29 Dec). Push Day 5 + Day 6 together once approval works.
+- [x] Branch pushed, PR created and merged — done late 29 Dec with the
+      owner approving live: commit 74a4c36, PR #5 merged (f8d9cb0),
+      GitHub-verified
 
 ## Day 6 — Tue 29 Dec · feat/day6-polish-qa
 - [x] SDD spec specs/006-polish-qa/spec.md with acceptance criteria
@@ -102,12 +101,18 @@ Mark a task done only when verified (build/tests/visual/GitHub state).
       countdown timer only while open; music object URLs revoked
 - [x] Bug fix: Smart Prompt share link was missing the #c= payload and
       opened the "damaged link" page; regression-tested in day6 tests
-- [ ] PR, report 8 PM, push before 11:59 PM — push blocked on the same
-      GitHub write approval as Day 5; code ready locally, not pushed
+- [x] PR created and merged — done night 29/30 Dec with the owner
+      approving live: commit 4fd8998, PR #6 merged (175068f, 00:03 PKT
+      30 Dec, just after the 11:59 PM deadline), GitHub-verified
 
 ## Day 7 — Wed 30 Dec · feat/day7-completion
-- [ ] Final acceptance check against every spec criterion
-- [ ] README setup/run instructions, deployment configuration
+- [x] Final acceptance check against every spec criterion (specs/007-completion;
+      honest limits listed there: screenshot visual check still pending the
+      owner's look, gold logo/headline contrast 2.91:1 owner's decision,
+      RSVP local-only demo, Smart Prompt not real AI, demo wallet/draft
+      prices, uploaded photo/music not in guest link, not deployed yet)
+- [x] README setup/run instructions, deployment configuration
+      (README.md, vercel.json, .env.example — no env vars needed)
 - [ ] Final PR merged into main; all daily PRs merged, merged branches
       cleaned up, clean complete project verified on main with no
       unmerged day branches left
