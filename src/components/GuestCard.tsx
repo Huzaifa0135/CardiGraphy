@@ -347,9 +347,8 @@ export default function GuestCard() {
             className="arch-card"
             style={{
               fontFamily: card.font || undefined,
-              transform: open && !lite
-                ? `translate(-50%, -46%) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`
-                : undefined,
+              ["--tilt-x" as string]: `${lite ? 0 : tilt.x}deg`,
+              ["--tilt-y" as string]: `${lite ? 0 : tilt.y}deg`,
             }}
             onPointerDown={(e) => {
               if (open && !lite) dragging.current = { px: e.clientX, py: e.clientY };
