@@ -154,9 +154,8 @@ export default function EnvelopeHero() {
         <div
           className="arch-card"
           style={{
-            transform: open
-              ? `translate(-50%, -46%) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`
-              : undefined,
+            ["--tilt-x" as string]: `${tilt.x}deg`,
+            ["--tilt-y" as string]: `${tilt.y}deg`,
           }}
           onPointerDown={(e) => {
             if (!open) return;
