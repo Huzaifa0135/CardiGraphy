@@ -101,7 +101,10 @@ body {
   height: 56%;
   transform-origin: top center;
   transform: rotateX(0deg);
-  transition: transform 1.1s cubic-bezier(0.6, 0.05, 0.2, 1) 0.25s;
+  transition:
+    transform 1.1s cubic-bezier(0.6, 0.05, 0.2, 1) 0.25s,
+    opacity 0.45s ease 1.05s,
+    visibility 0s linear 1.5s;
   z-index: 4;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   background: linear-gradient(180deg, #f7efdb 0%, var(--cream) 70%, #e9dcbc 100%);
@@ -111,6 +114,11 @@ body {
 .envelope.is-open .envelope-flap {
   transform: rotateX(178deg);
   z-index: 1;
+  /* Fully remove the opened triangle cap so it can never cover the
+     card message (preserve-3d can otherwise paint it in front). */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .wax-seal {
