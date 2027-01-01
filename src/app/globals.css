@@ -1936,7 +1936,7 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
   30%{transform:perspective(1400px) translateY(-7px) scale(1.012) rotateX(1.4deg) rotateZ(.2deg)}
   62%{transform:perspective(1400px) translateY(2px) scale(1.004) rotateX(.4deg)}
   82%{transform:perspective(1400px) translateY(9px) scale(.992) rotateX(0)}
-  100%{transform:perspective(1400px) translateY(7px) scale(.994) rotateX(0)}
+  100%{transform:perspective(1400px) translateY(7px) scale(0.994) rotateX(0)}
 }
 .envelope.is-open::before{animation:env-shadow-v9 4.4s ease both}
 @keyframes env-shadow-v9{
@@ -2371,3 +2371,66 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
 .lite-mode .envelope.is-open .env-interior,.lite-mode .envelope.is-open .card-window{animation:none}
 .lite-mode .envelope.is-open .arch-card{animation:none;opacity:1;transform:translate(-50%,-54%) scale(1)}
 .lite-mode .card-cover{display:none}
+
+/* =====================================================================
+   OPENING V13 (crisp settle ONLY — all v12 stages kept)
+   Root causes of settled blur: envelope ancestor ended scale(0.994)
+   with perspective retained (fill both) rasterising the whole card
+   at 99.4%; card kept perspective()+will-change forever; paper
+   grain ::after sat OVER text (z4 > content z2); h1/h2 kept
+   text-shadow. Fix: every ancestor/card ends scale(1) exact, no
+   perspective/rotate/filter at rest, animation fill released
+   (backwards) onto a crisp base transform, will-change auto,
+   grain behind text, no text-shadow anywhere on the card.
+   Drag tilt: base transform carries tilt vars, so tilt works
+   after settle and returns to exact scale(1)/0deg crisp at rest.
+   ===================================================================== */
+.envelope.is-open{transform:translateY(7px);
+  animation:env-lift-v13 4.6s cubic-bezier(.3,.7,.3,1) backwards}
+@keyframes env-lift-v13{
+  0%{transform:translateY(0) scale(1) rotateX(0)}
+  12%{transform:translateY(-10px) scale(1.018) rotateX(2.2deg) rotateZ(-.35deg)}
+  30%{transform:translateY(-7px) scale(1.012) rotateX(1.4deg) rotateZ(.2deg)}
+  62%{transform:translateY(2px) scale(1.004) rotateX(.4deg)}
+  82%{transform:translateY(9px) scale(.992) rotateX(0)}
+  100%{transform:translateY(7px) scale(1) rotateX(0) rotateZ(0)}}
+.envelope.is-open .arch-card{
+  transform:translate(-50%,-54%) scale(1)
+    rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+  transition:transform .18s ease-out;
+  will-change:auto;filter:none;
+  animation:card-emerge-v13 1.25s cubic-bezier(.3,.68,.28,1) 2.05s backwards}
+@keyframes card-emerge-v13{
+  0%{opacity:0;will-change:transform;transform:perspective(1250px) translate(-50%,-36%) scale(.8) rotateX(5deg)}
+  12%{opacity:1;transform:perspective(1250px) translate(-50.4%,-43%) scale(.83) rotateX(4deg) rotateZ(-.7deg)}
+  34%{transform:perspective(1250px) translate(-49.6%,-54%) scale(.89) rotateX(2.5deg) rotateZ(.6deg)}
+  58%{transform:perspective(1250px) translate(-50.3%,-66%) scale(.95) rotateX(1deg) rotateZ(-.4deg)}
+  80%{transform:perspective(1250px) translate(-50%,-60%) scale(1.005) rotateZ(.08deg)}
+  100%{opacity:1;will-change:auto;transform:translate(-50%,-54%) scale(1)}}
+.envelope:not(.opening-classic-envelope).is-open .arch-card{
+  transform:translate(-50%,-50%) scale(1)
+    rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
+  transition:transform .18s ease-out;will-change:auto;filter:none;
+  animation:card-present-v13 1.5s cubic-bezier(.25,.8,.3,1) .45s backwards}
+@keyframes card-present-v13{
+  0%{opacity:0;z-index:2;will-change:transform;transform:perspective(1250px) translate(-50%,-46%) scale(.93) rotateX(5deg)}
+  55%{opacity:1;transform:perspective(1250px) translate(-50%,-56%) scale(1.01) rotateZ(-.4deg)}
+  100%{opacity:1;z-index:6;will-change:auto;transform:translate(-50%,-50%) scale(1)}}
+/* Grain behind text, faint; no shadow/filter softening any card text */
+.arch-card::after{z-index:1;opacity:.04;mix-blend-mode:multiply}
+.arch-content{z-index:2}
+.arch-content,.arch-content p,.arch-content h1,.arch-content h2,
+.arch-card[data-dark="true"] .arch-content p,
+.arch-card[data-dark="true"] .arch-content h1,
+.arch-card[data-dark="true"] .arch-content h2{text-shadow:none;filter:none}
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open{animation:none;transform:translateY(7px)}
+  .envelope.is-open .arch-card{animation:none;opacity:1;transition:none;
+    transform:translate(-50%,-54%) scale(1)}
+  .envelope:not(.opening-classic-envelope).is-open .arch-card{
+    transform:translate(-50%,-50%) scale(1)}}
+.lite-mode .envelope.is-open{animation:none;transform:translateY(7px)}
+.lite-mode .envelope.is-open .arch-card{animation:none;opacity:1;transition:none;
+  transform:translate(-50%,-54%) scale(1)}
+.lite-mode .envelope:not(.opening-classic-envelope).is-open .arch-card{
+  transform:translate(-50%,-50%) scale(1)}
