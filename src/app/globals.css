@@ -1778,3 +1778,69 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
 }
 .lite-mode .envelope.is-open .envelope-flap{animation:none;z-index:0;
   transform:perspective(1150px) translateY(84%) rotateX(-176deg)}
+
+/* =====================================================================
+   OPENING V6 (flap final-position fix) — v5's vertical fold-down
+   detached the flap into a floating inverted triangle / trapezoid
+   ears. REMOVED entirely. The flap is a triangle whose BASE is the
+   envelope top edge (hinge, transform-origin top, full width, corners
+   exactly at the envelope top corners) and whose TIP points down to
+   the seal when closed. Negative rotateX lifts the tip up/back over
+   the hinge; it STAYS standing open behind the card at about -162deg:
+   base hinge planted on the top edge, tip pointing UP at centre above
+   the top edge, liner face visible, card occluding the centre.
+   Attached at all times — no detachment, no strip, no ears.
+   Settle bounce: -165 -> -158 -> -162.
+   ===================================================================== */
+.envelope-flap{
+  left:0;right:0;top:0;height:39%;
+  transform-origin:50% 0;z-index:6;
+}
+.envelope.is-open .envelope-flap{
+  animation:flap-v6 1.05s cubic-bezier(.42,.04,.16,1) .55s both;
+}
+@keyframes flap-v6{
+  0%{z-index:6;transform:perspective(1150px) rotateX(0deg)}
+  34%{z-index:6;transform:perspective(1150px) rotateX(-68deg)}
+  50%{z-index:0;transform:perspective(1150px) rotateX(-112deg)}
+  72%{z-index:0;transform:perspective(1150px) rotateX(-165deg)}
+  86%{z-index:0;transform:perspective(1150px) rotateX(-158deg)}
+  100%{z-index:0;transform:perspective(1150px) rotateX(-162deg)}
+}
+
+/* Liner/backface fully hidden while closed (kills the tan/gold band
+   leaking edge-to-edge across the closed flap at seal height).
+   Liner appears only once the flap has rotated past vertical
+   (~0.98s: flap starts .55s, crosses -90deg near 1.0s); the mouth
+   liner likewise stays hidden until the flap actually lifts. */
+.flap-back{
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  opacity:0;visibility:hidden;
+  transition:opacity .18s ease,visibility 0s linear .18s;
+}
+.envelope.is-open .flap-back{
+  opacity:1;visibility:visible;
+  transition:opacity .18s ease .98s,visibility 0s linear .98s;
+}
+.mouth-liner{opacity:0;transition:opacity .3s ease}
+.envelope.is-open .mouth-liner{opacity:.92;transition:opacity .3s ease 1s}
+
+/* Seal crack clipped inside the seal bounds only — no spike above or
+   below. Halves separate a little, settle down and fade with the seal. */
+.wax-seal{overflow:hidden}
+.seal-crack-line{left:50%;top:9%;height:82%}
+.envelope.is-open .seal-crack-line{animation:crack-draw-v6 .5s ease .05s both}
+@keyframes crack-draw-v6{
+  0%{opacity:0;transform:translateX(-50%) rotate(4deg) scaleY(0)}
+  45%{opacity:1;transform:translateX(-50%) rotate(4deg) scaleY(1)}
+  100%{opacity:0;transform:translateX(-50%) rotate(4deg) scaleY(1)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open .envelope-flap{animation:none;z-index:0;
+    transform:perspective(1150px) rotateX(-162deg)}
+  .envelope.is-open .flap-back,.envelope.is-open .mouth-liner{transition:none}
+}
+.lite-mode .envelope.is-open .envelope-flap{animation:none;z-index:0;
+  transform:perspective(1150px) rotateX(-162deg)}
+.lite-mode .envelope.is-open .flap-back,.lite-mode .envelope.is-open .mouth-liner{transition:none}
