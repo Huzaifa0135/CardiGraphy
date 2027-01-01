@@ -2089,3 +2089,100 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
 .lite-mode .envelope.is-open .flap-back,.lite-mode .envelope.is-open .env-interior,
 .lite-mode .envelope.is-open .mouth-liner,.lite-mode .envelope.is-open .mouth-wall,
 .lite-mode .envelope.is-open .mouth-shadow{transition:none}
+
+/* =====================================================================
+   OPENING V10 (weakest-point fixes from visual inspection)
+   1 cover OPAQUE spine swing (no crossfade ghost) 2 seal crack only
+   after tap, halves separate 3 straight envelope mouth (no deep V)
+   4 stick-slip slide, gradual forward, envelope recedes 5 flap peel
+   bend illusion. Beats ~4.4s kept.
+   ===================================================================== */
+/* 3) Straight mouth: pocket top edge straight w/ slight sag, seams below */
+.env-pocket{clip-path:polygon(0 23%,25% 24.2%,50% 24.8%,75% 24.2%,100% 23%,100% 100%,0 100%);
+  box-shadow:inset 0 2px 0 rgba(251,247,236,.5),inset 0 10px 14px -8px rgba(38,44,28,.45),inset 0 -16px 26px rgba(38,44,28,.3)}
+/* 2) Seal: no crack before tap; halves split and stay, then fall */
+.seal-crack-line{opacity:0;transform:translateX(-50%) rotate(4deg) scaleY(0)}
+.wax-seal{overflow:visible}
+.envelope.is-open .wax-seal{animation:seal-v10 1.5s ease .08s both}
+@keyframes seal-v10{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+  22%{opacity:1;transform:translate(-50%,-51%) scale(1.035) rotate(-1.2deg)}
+  34%{opacity:1;transform:translate(-50%,-50%) scale(1.02) rotate(.8deg)}
+  82%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-46%) scale(.98)}}
+.envelope.is-open .seal-half-l{animation:seal-l-v10 1.15s cubic-bezier(.3,.7,.4,1) .34s both}
+.envelope.is-open .seal-half-r{animation:seal-r-v10 1.15s cubic-bezier(.3,.7,.4,1) .34s both}
+@keyframes seal-l-v10{0%{transform:translate(0,0) rotate(0);opacity:1}
+  30%{transform:translate(-9px,-3px) rotate(-9deg);opacity:1}
+  62%{transform:translate(-13px,2px) rotate(-14deg);opacity:1}
+  100%{transform:translate(-16px,26px) rotate(-22deg);opacity:0}}
+@keyframes seal-r-v10{0%{transform:translate(0,0) rotate(0);opacity:1}
+  30%{transform:translate(9px,3px) rotate(9deg);opacity:1}
+  62%{transform:translate(13px,8px) rotate(14deg);opacity:1}
+  100%{transform:translate(16px,30px) rotate(22deg);opacity:0}}
+/* 5) Flap peel bend: resistance, skew+scaleY flex, liner gradual */
+.envelope.is-open .envelope-flap{animation:flap-v10 1.25s cubic-bezier(.55,.02,.18,1) .7s both}
+@keyframes flap-v10{
+  0%{z-index:6;transform:perspective(1150px) rotateX(0) skewX(0) scaleY(1)}
+  16%{z-index:6;transform:perspective(1150px) rotateX(-14deg) skewX(-2.4deg) scaleY(.965)}
+  34%{z-index:6;transform:perspective(1150px) rotateX(-46deg) skewX(1.8deg) scaleY(.975)}
+  52%{z-index:6;transform:perspective(1150px) rotateX(-84deg) skewX(-1.2deg) scaleY(.99)}
+  62%{z-index:0;transform:perspective(1150px) rotateX(-116deg) skewX(.8deg)}
+  82%{z-index:0;transform:perspective(1150px) rotateX(-166deg) skewX(-.3deg)}
+  91%{z-index:0;transform:perspective(1150px) rotateX(-157deg)}
+  100%{z-index:0;transform:perspective(1150px) rotateX(-162deg) skewX(0) scaleY(1)}}
+/* 4) Stick-slip slide + envelope recedes gradually, no layer pop */
+.envelope.is-open .env-pocket,.envelope.is-open .env-interior{
+  animation:env-recede-v10 1.45s ease 2.0s both}
+@keyframes env-recede-v10{0%{transform:translateY(0) scale(1);opacity:1}
+  55%{transform:translateY(16px) scale(.982);opacity:.97}
+  100%{transform:translateY(34px) scale(.958);opacity:.92}}
+.envelope.is-open .arch-card{animation:card-emerge-v10 1.45s cubic-bezier(.3,.68,.28,1) 2.0s both}
+@keyframes card-emerge-v10{
+  0%{opacity:0;transform:perspective(1250px) translate(-50%,-36%) scale(.8) rotateX(5deg)}
+  10%{opacity:1;transform:perspective(1250px) translate(-50.4%,-42%) scale(.825) rotateX(4deg) rotateZ(-.8deg) skewX(.6deg)}
+  18%{transform:perspective(1250px) translate(-50.2%,-43.5%) scale(.83) rotateZ(-.5deg)}
+  30%{transform:perspective(1250px) translate(-49.6%,-52%) scale(.875) rotateX(3deg) rotateZ(.7deg) skewX(-.5deg)}
+  42%{transform:perspective(1250px) translate(-49.8%,-54%) scale(.885) rotateZ(.4deg)}
+  58%{transform:perspective(1250px) translate(-50.3%,-64%) scale(.94) rotateX(1deg) rotateZ(-.5deg)}
+  74%{transform:perspective(1250px) translate(-50%,-68%) scale(.985) rotateZ(-.2deg)}
+  88%{transform:perspective(1250px) translate(-50%,-56%) scale(1.015) rotateZ(.12deg) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg))}
+  100%{opacity:1;transform:perspective(1250px) translate(-50%,-52%) scale(1.03) rotateZ(0) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg))}}
+.envelope.is-open .card-window{animation:card-window-v10 1.45s ease 2.0s both}
+@keyframes card-window-v10{
+  0%{z-index:2;clip-path:inset(27.6% 0 11.5% 0 round 12px)}
+  30%{z-index:2;clip-path:inset(15% 0 11.5% 0 round 12px)}
+  62%{z-index:2;clip-path:inset(4% 0 9% 0 round 12px)}
+  82%{z-index:2;clip-path:inset(0 0 5% 0 round 12px)}
+  92%{z-index:6;clip-path:inset(0 0 2% 0 round 12px)}
+  100%{z-index:6;clip-path:inset(0 0 0 0 round 12px)}}
+/* 1) Cover: fully opaque spine swing, faces swap at edge-on only */
+.card-cover{transform-origin:0 50%;transform-style:preserve-3d;opacity:1;
+  box-shadow:-18px 10px 28px -12px rgba(38,44,28,.55)}
+.cover-front{opacity:1;background-color:var(--palette-deep,#55663f)}
+.cover-inside{opacity:1;visibility:hidden;background-color:#e9d9b4}
+.envelope.is-open .card-cover{animation:cover-open-v10 1.15s cubic-bezier(.45,.05,.25,1) 3.35s both}
+@keyframes cover-open-v10{
+  0%{transform:perspective(1300px) rotateY(0);opacity:1;visibility:visible}
+  20%{transform:perspective(1300px) rotateY(-28deg) skewY(.7deg);opacity:1}
+  45%{transform:perspective(1300px) rotateY(-82deg) skewY(-.9deg);opacity:1}
+  62%{transform:perspective(1300px) rotateY(-124deg);opacity:1}
+  80%{transform:perspective(1300px) rotateY(-158deg);opacity:1}
+  90%{transform:perspective(1300px) rotateY(-174deg);opacity:1}
+  100%{transform:perspective(1300px) rotateY(-168deg);opacity:0;visibility:hidden}}
+.envelope.is-open .cover-front{animation:cover-front-v10 1.15s linear 3.35s both}
+@keyframes cover-front-v10{0%,44%{opacity:1;visibility:visible}45%,100%{opacity:1;visibility:hidden}}
+.envelope.is-open .cover-inside{animation:cover-inside-v10 1.15s linear 3.35s both}
+@keyframes cover-inside-v10{0%,44%{opacity:1;visibility:hidden}45%,100%{opacity:1;visibility:visible}}
+.envelope.is-open .cover-spine{animation:cover-spine-v9 1.15s ease 3.35s both}
+.envelope:not(.opening-classic-envelope).is-open .card-cover{animation:cover-open-v10 1.15s cubic-bezier(.45,.05,.25,1) 2.0s both}
+.envelope:not(.opening-classic-envelope).is-open .cover-front{animation:cover-front-v10 1.15s linear 2.0s both}
+.envelope:not(.opening-classic-envelope).is-open .cover-inside{animation:cover-inside-v10 1.15s linear 2.0s both}
+.envelope:not(.opening-classic-envelope).is-open .cover-spine{animation:cover-spine-v9 1.15s ease 2.0s both}
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open .env-pocket,.envelope.is-open .env-interior,
+  .envelope.is-open .wax-seal,.envelope.is-open .seal-half-l,.envelope.is-open .seal-half-r{animation:none}
+  .card-cover{display:none}}
+.lite-mode .envelope.is-open .env-pocket,.lite-mode .envelope.is-open .env-interior,
+.lite-mode .envelope.is-open .wax-seal{animation:none}
+.lite-mode .card-cover{display:none}

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-const v9 = css.slice(css.indexOf("OPENING V9"));
+const v9 = css.slice(css.indexOf("OPENING V9"), css.indexOf("OPENING V10"));
 const hero = readFileSync(new URL("../src/components/EnvelopeHero.tsx", import.meta.url), "utf8");
 const guest = readFileSync(new URL("../src/components/GuestCard.tsx", import.meta.url), "utf8");
 
