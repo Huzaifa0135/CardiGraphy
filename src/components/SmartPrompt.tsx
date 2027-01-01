@@ -307,7 +307,7 @@ export default function SmartPrompt() {
   const nextCost = draft ? TOKEN_COSTS.variations : TOKEN_COSTS.smartPrompt;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
       <div>
         {/* Chat panel */}
         <section
@@ -338,13 +338,13 @@ export default function SmartPrompt() {
             {messages.map((m) =>
               m.from === "user" ? (
                 <div key={m.id} className="flex justify-end">
-                  <p className="max-w-[85%] rounded-2xl rounded-br-md bg-sage-deep px-4 py-2.5 text-sm leading-relaxed text-ivory shadow">
+                  <p className="max-w-[92%] break-words rounded-2xl sm:max-w-[85%] rounded-br-md bg-sage-deep px-4 py-2.5 text-sm leading-relaxed text-ivory shadow">
                     {m.text}
                   </p>
                 </div>
               ) : (
                 <div key={m.id} className="flex justify-start">
-                  <div className="max-w-[88%] rounded-2xl rounded-bl-md border border-gold/35 bg-ivory px-4 py-2.5 text-sm leading-relaxed text-ink/85 shadow-sm">
+                  <div className="max-w-[94%] break-words rounded-2xl sm:max-w-[88%] rounded-bl-md border border-gold/35 bg-ivory px-4 py-2.5 text-sm leading-relaxed text-ink/85 shadow-sm">
                     <p>{m.text}</p>
                     {m.understood && m.understood.length > 0 ? (
                       <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-ink/70">
@@ -395,7 +395,7 @@ export default function SmartPrompt() {
               <textarea
                 id="card-chat-input"
                 rows={2}
-                className={`${inputClass} min-h-12 flex-1 resize-none`}
+                className={`${inputClass} min-h-12 min-w-0 flex-1 resize-none`}
                 placeholder={
                   draft
                     ? "Tell me what to change… e.g. make it pink, date 20 March 2027"
@@ -627,7 +627,7 @@ export default function SmartPrompt() {
             </p>
           </>
         ) : (
-          <div className="mx-auto grid min-h-80 w-full max-w-[340px] place-items-center rounded-t-full border border-dashed border-gold/50 bg-cream/50 px-8 text-center text-sm text-ink/70">
+          <div className="mx-auto grid min-h-72 w-full max-w-[340px] px-6 sm:min-h-80 sm:px-8 place-items-center rounded-t-full border border-dashed border-gold/50 bg-cream/50 px-8 text-center text-sm text-ink/70">
             Your generated 3D card will appear here. Just describe it in the
             chat.
           </div>

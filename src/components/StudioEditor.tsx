@@ -344,7 +344,7 @@ export default function StudioEditor() {
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
+    <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_420px]">
       {/* ---------- Editor ---------- */}
       <div className="space-y-6">
         <section className="rounded-3xl border border-sage/25 bg-white/60 p-5">
@@ -634,7 +634,7 @@ export default function StudioEditor() {
                 height={176}
                 loading="lazy"
                 decoding="async"
-                className="mx-auto mt-4 h-44 w-44 rounded-2xl border border-sage/30"
+                className="mx-auto mt-4 h-40 w-40 max-w-full rounded-2xl sm:h-44 sm:w-44 border border-sage/30"
               />
             ) : (
               <p className="mt-4 text-sm text-ink/70">Preparing QR pass…</p>
@@ -742,7 +742,7 @@ export default function StudioEditor() {
         <section className="rounded-3xl border border-sage/25 bg-white/60 p-5">
           <h2 className="font-serif text-lg text-sage-deep">Drafts</h2>
           <div className="mt-3 flex flex-wrap items-end gap-3">
-            <div className="min-w-52 flex-1">
+            <div className="min-w-0 flex-1 basis-52">
               <label className={labelClass} htmlFor="draft-name">Draft name</label>
               <input id="draft-name" className={`${inputClass} mt-1`} value={draft.name}
                 onChange={(e) => update({ name: e.target.value })} />

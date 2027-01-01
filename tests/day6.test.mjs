@@ -129,7 +129,7 @@ test("form fields use 16px text on phones (no iOS focus zoom) and visible focus 
 
 test("countdown row fits a narrow phone", () => {
   const guest = read("src/components/GuestCard.tsx");
-  assert.match(guest, /w-14 min-w-0 rounded-2xl bg-sage-paper\/70 px-1 py-3 sm:w-16/);
+  assert.match(guest, /w-\[3.4rem\] min-w-0 rounded-2xl bg-sage-paper\/70 px-1 py-3 min-\[375px\]:w-14 sm:w-16/);
 });
 
 test("honest labels unchanged by Day 6 polish", () => {

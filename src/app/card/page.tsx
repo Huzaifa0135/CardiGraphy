@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 export default function CardPage() {
   return (
     <main id="main-content" className="min-h-screen">
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-5">
-        <Link href="/" className="font-serif text-2xl font-semibold text-sage-deep">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 sm:px-5 py-5">
+        <Link href="/" className="font-serif text-xl font-semibold sm:text-2xl text-sage-deep">
           Cardi<span className="text-gold">Graphy</span>
         </Link>
         <Link
@@ -23,7 +23,7 @@ export default function CardPage() {
         </Link>
       </header>
 
-      <section className="mx-auto w-full max-w-6xl px-5 pb-16 pt-6">
+      <section className="mx-auto w-full max-w-6xl px-4 sm:px-5 pb-16 pt-6">
         <GuestCard />
       </section>
 

@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default function StudioPage() {
   return (
     <main id="main-content" className="min-h-screen">
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-5">
-        <Link href="/" className="font-serif text-2xl font-semibold text-sage-deep">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 sm:px-5 py-5">
+        <Link href="/" className="font-serif text-xl font-semibold sm:text-2xl text-sage-deep">
           Cardi<span className="text-gold">Graphy</span>
         </Link>
         <nav className="flex gap-5 text-sm font-medium text-ink/75">
@@ -22,11 +22,11 @@ export default function StudioPage() {
         </nav>
       </header>
 
-      <section className="mx-auto w-full max-w-6xl px-5 pb-16 pt-4">
+      <section className="mx-auto w-full max-w-6xl px-4 sm:px-5 pb-16 pt-4">
         <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-deep">
           Studio editor
         </p>
-        <h1 className="mt-3 font-serif text-4xl leading-tight text-sage-deep">
+        <h1 className="mt-3 font-serif text-[clamp(1.7rem,6.5vw,2.25rem)] leading-[1.15] text-sage-deep">
           Make the card yours
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-ink/70">
