@@ -12,11 +12,19 @@ export const SHARE_VERSION = 1;
 
 const TEXT_FIELDS = [
   "templateId", "type", "title", "subtitle", "wording", "date", "time",
-  "venue", "guest", "guestName", "story", "events", "scene", "font", "paletteName",
+  "venue", "guest", "guestName", "story", "events", "scene", "opening", "layout", "font", "paletteName",
   "accent", "musicChoice",
 ];
 
 const BUILT_IN_TUNE_IDS = ["soft-piano", "garden-bells", "happy-day"];
+export const OPENING_IDS = ["classic-envelope", "royal-doors", "arch-reveal", "lantern-glow", "balloon-rise", "rose-unfold"];
+export const LAYOUT_IDS = ["arch", "royal-frame", "minimal-modern", "photo-hero", "split"];
+/** Old links (no opening/layout) default to classic envelope + arch. */
+function normalizeStyle(card) {
+  if (!OPENING_IDS.includes(card.opening)) card.opening = "classic-envelope";
+  if (!LAYOUT_IDS.includes(card.layout)) card.layout = "arch";
+  return card;
+}
 
 /** Keep only shareable fields; uploaded music falls back to Soft Piano. */
 export function shareableCard(draft) {
@@ -27,7 +35,7 @@ export function shareableCard(draft) {
   if (!BUILT_IN_TUNE_IDS.includes(card.musicChoice)) {
     card.musicChoice = "soft-piano";
   }
-  return card;
+  return normalizeStyle(card);
 }
 
 function bytesToBase64Url(bytes) {
@@ -68,7 +76,7 @@ export function decodeCard(encoded) {
     if (!BUILT_IN_TUNE_IDS.includes(card.musicChoice)) {
       card.musicChoice = "soft-piano";
     }
-    return card;
+    return normalizeStyle(card);
   } catch {
     return null;
   }

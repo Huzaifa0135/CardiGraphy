@@ -3,14 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const PETALS = [
-  { left: "8%", delay: "1.6s" },
-  { left: "18%", delay: "2.4s" },
-  { left: "30%", delay: "1.9s" },
-  { left: "44%", delay: "2.9s" },
-  { left: "56%", delay: "2.1s" },
-  { left: "68%", delay: "3.2s" },
-  { left: "80%", delay: "1.7s" },
-  { left: "90%", delay: "2.6s" },
+  { left: "14%", delay: "0.85s" },
+  { left: "28%", delay: "1.15s" },
+  { left: "42%", delay: "0.95s" },
+  { left: "58%", delay: "1.3s" },
+  { left: "72%", delay: "1.05s" },
+  { left: "86%", delay: "1.45s" },
 ];
 
 const LEAVES = [
@@ -120,7 +118,7 @@ export default function EnvelopeHero() {
             ? "Opened invitation card. Use arrow keys to tilt the card."
             : "Tap anywhere to open the envelope"
         }
-        className={`envelope ${open ? "is-open" : ""}`}
+        className={`envelope opening-classic-envelope ${open ? "is-open" : ""}`}
         onClick={handleOpen}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -145,16 +143,10 @@ export default function EnvelopeHero() {
           />
         ))}
 
-        <div className="envelope-lining" aria-hidden="true" />
-        <div className="envelope-body" />
-        <div className="flap-shadow" aria-hidden="true" />
-        <div className="envelope-flap" />
-        <div className="wax-seal" aria-hidden="true">
-          C<span className="seal-shard shard-1" aria-hidden="true" /><span className="seal-shard shard-2" aria-hidden="true" /><span className="seal-shard shard-3" aria-hidden="true" /><span className="seal-shard shard-4" aria-hidden="true" />
-        </div>
+        <div className="env-interior" aria-hidden="true" />
 
         <div
-          className="arch-card"
+          className="arch-card layout-arch"
           style={{
             ["--tilt-x" as string]: `${tilt.x}deg`,
             ["--tilt-y" as string]: `${tilt.y}deg`,
@@ -195,45 +187,48 @@ export default function EnvelopeHero() {
           <div className="arch-content relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
             <p
               className="reveal-line text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep"
-              style={{ transitionDelay: "3.55s" }}
-            >
+              >
               Together with their families
             </p>
             <h2
               className="reveal-line mt-3 font-serif text-3xl leading-tight text-sage-deep sm:text-4xl"
-              style={{ transitionDelay: "3.7s" }}
-            >
+              >
               Ayesha
               <span className="mx-2 font-serif italic text-gold">&amp;</span>
               Bilal
             </h2>
             <div
               className="reveal-line mt-4 h-px w-24 bg-gold/70"
-              style={{ transitionDelay: "3.85s" }}
-            />
+              />
             <p
               className="reveal-line mt-4 font-serif text-base italic text-ink/80"
-              style={{ transitionDelay: "4s" }}
-            >
+              >
               request the honour of your presence
             </p>
             <p
               className="reveal-line mt-3 text-sm font-semibold tracking-wide text-sage-deep"
-              style={{ transitionDelay: "4.15s" }}
-            >
+              >
               Saturday · 14 February 2027 · 7:00 PM
             </p>
             <p
               className="reveal-line mt-1 text-xs text-ink/70"
-              style={{ transitionDelay: "4.3s" }}
-            >
+              >
               Rosewood Gardens, Lahore
             </p>
           </div>
         </div>
 
+        <div className="wax-seal" aria-hidden="true">
+          C<span className="seal-shard shard-1" aria-hidden="true" /><span className="seal-shard shard-2" aria-hidden="true" /><span className="seal-shard shard-3" aria-hidden="true" /><span className="seal-shard shard-4" aria-hidden="true" />
+        </div>
+        <div className="env-pocket" aria-hidden="true" />
+        <div className="envelope-flap" aria-hidden="true">
+          <span className="flap-face flap-front" />
+          <span className="flap-face flap-back" />
+        </div>
+
         {!open && (
-          <div className="absolute inset-x-0 bottom-[13%] z-[6] text-center">
+          <div className="absolute inset-x-0 bottom-[11%] z-[8] text-center">
             <p className="font-serif text-lg italic text-ivory drop-shadow">
               For our dear guest
             </p>
@@ -244,7 +239,7 @@ export default function EnvelopeHero() {
         )}
       </div>
 
-      <div className="mt-40 flex flex-wrap items-center justify-center gap-3 sm:mt-48">
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         {open ? (
           <>
             <span aria-live="polite" className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-ivory px-4 py-2 text-xs font-semibold text-gold-deep">

@@ -15,6 +15,8 @@ export interface ShareCard {
   story: string;
   events: string;
   scene: string;
+  opening: string;
+  layout: string;
   font: string;
   paletteName: string;
   accent: string;
@@ -29,6 +31,8 @@ export interface CardEvent {
 }
 
 export const SHARE_VERSION: number;
+export const OPENING_IDS: string[];
+export const LAYOUT_IDS: string[];
 export function shareableCard(draft: Partial<CardDraft>): ShareCard;
 export function encodeCard(draft: Partial<CardDraft>): string;
 export function decodeCard(encoded: string | null | undefined): ShareCard | null;

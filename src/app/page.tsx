@@ -88,7 +88,7 @@ export default function Home() {
           Eid, greeting or business. Your guest opens one link, taps the sealed
           envelope, and the card unfolds with music. Try it:
         </p>
-        <div className="mt-12">
+        <div className="mt-8">
           <EnvelopeHero />
         </div>
       </section>

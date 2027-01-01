@@ -38,13 +38,16 @@ export default function CardPreview({
 
   return (
     <div
-      className="card-preview mx-auto w-full text-center"
+      className={`card-preview layout-${draft.layout ?? "arch"} mx-auto w-full text-center`}
+      data-dark={palette.dark ? "true" : undefined}
       onPointerMove={handlePointer}
       onPointerLeave={resetPointer}
       style={{
         maxWidth: wide ? 560 : 340,
-        borderRadius: wide ? "220px 220px 22px 22px" : "999px 999px 20px 20px",
-        background: `radial-gradient(90% 55% at 50% 6%, ${palette.soft} 0%, transparent 65%), linear-gradient(180deg, #fffdf4 0%, ${palette.paper} 55%, ${palette.soft} 100%)`,
+        borderRadius: draft.layout === "royal-frame" ? "18px" : draft.layout === "minimal-modern" ? "26px" : draft.layout === "split" ? "20px" : draft.layout === "photo-hero" ? "28px 28px 20px 20px" : wide ? "220px 220px 22px 22px" : "999px 999px 20px 20px",
+        background: palette.dark
+          ? `radial-gradient(90% 55% at 50% 6%, ${palette.mid} 0%, transparent 65%), linear-gradient(170deg, ${palette.mid} 0%, ${palette.paper} 55%, ${palette.deep} 100%)`
+          : `radial-gradient(90% 55% at 50% 6%, ${palette.soft} 0%, transparent 65%), linear-gradient(180deg, #fffdf4 0%, ${palette.paper} 55%, ${palette.soft} 100%)`,
         boxShadow: `calc(var(--tilt-y-num, 0) * -1.2px) calc(28px + var(--tilt-x-num, 0) * 1px) 48px -16px rgba(47,51,36,0.55), 1px 1px 0 #e8dcbc, 2px 2px 0 #e0d0a8, 3px 3px 0 #d5c193, 4px 4px 0 #c9b07e, inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px ${accent}88, inset 0 0 0 7px ${palette.paper}, inset 0 0 0 8px ${accent}55, inset 0 0 34px ${accent}22`,
         fontFamily: draft.font,
       }}
@@ -95,17 +98,17 @@ export default function CardPreview({
           </div>
         )}
 
-        <p className="card-text-wrap mt-4 text-sm italic" style={{ color: palette.deep }}>
+        <p className="card-text-wrap mt-4 text-sm italic" style={{ color: palette.dark ? palette.ink : palette.deep }}>
           {draft.guest || "Dear Guest"}
         </p>
         <h3
           className="card-text-wrap mt-1 text-3xl font-semibold leading-tight"
-          style={{ color: palette.deep }}
+          style={{ color: palette.dark ? palette.ink : palette.deep }}
         >
           {draft.title || "Your names here"}
         </h3>
         {draft.subtitle ? (
-          <p className="card-text-wrap mt-1 text-sm italic" style={{ color: palette.deep }}>
+          <p className="card-text-wrap mt-1 text-sm italic" style={{ color: palette.dark ? palette.ink : palette.deep }}>
             {draft.subtitle}
           </p>
         ) : null}
@@ -116,21 +119,21 @@ export default function CardPreview({
           style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }}
         />
 
-        <p className="card-text-wrap mx-auto max-w-sm text-sm leading-relaxed text-ink/80">
+        <p className="card-text-wrap mx-auto max-w-sm text-sm leading-relaxed" style={{ color: palette.dark ? palette.ink : undefined, opacity: palette.dark ? 0.88 : undefined }}>
           {draft.wording}
         </p>
 
         {dateLine ? (
-          <p className="mt-4 text-base font-semibold" style={{ color: palette.deep }}>
+          <p className="mt-4 text-base font-semibold" style={{ color: palette.dark ? palette.ink : palette.deep }}>
             {dateLine}
           </p>
         ) : null}
         {draft.venue ? (
-          <p className="card-text-wrap mt-1 text-sm text-ink/70">{draft.venue}</p>
+          <p className="card-text-wrap mt-1 text-sm" style={{ color: palette.dark ? palette.ink : undefined, opacity: 0.75 }}>{draft.venue}</p>
         ) : null}
 
         <p
-          className="mt-5 text-[0.62rem] uppercase tracking-[0.3em] text-ink/70"
+          className="mt-5 text-[0.62rem] uppercase tracking-[0.3em]"
           style={{ fontFamily: "Inter, system-ui, sans-serif" }}
         >
           {draft.scene} · CardiGraphy

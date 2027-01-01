@@ -52,6 +52,8 @@ export interface ParsedPrompt {
   time: string;
   venue: string;
   paletteName: string;
+  opening: string;
+  layout: string;
   scene: string;
   musicChoice: string;
   understood: string[];
@@ -62,6 +64,8 @@ export function parsePrompt(prompt: string): ParsedPrompt;
 export interface Variation {
   name: string;
   paletteName: string;
+  opening: string;
+  layout: string;
   scene: string;
   font: string;
 }
@@ -79,6 +83,8 @@ export interface RefineResult {
     time?: string;
     venue?: string;
     paletteName?: string;
+    opening?: string;
+    layout?: string;
     scene?: string;
     musicChoice?: string;
     font?: string;

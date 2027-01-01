@@ -152,6 +152,8 @@ export default function SmartPrompt() {
       paletteName: palette.name,
       accent: palette.accent,
       scene: parsed.scene || base.scene,
+      opening: (parsed.opening || base.opening) as CardDraft["opening"],
+      layout: (parsed.layout || base.layout) as CardDraft["layout"],
       musicChoice: parsed.musicChoice || base.musicChoice,
       updatedAt: Date.now(),
     };
@@ -206,6 +208,8 @@ export default function SmartPrompt() {
       ...(patch.time ? { time: patch.time } : {}),
       ...(patch.venue ? { venue: patch.venue } : {}),
       ...(patch.scene ? { scene: patch.scene } : {}),
+      ...(patch.opening ? { opening: patch.opening as CardDraft["opening"] } : {}),
+      ...(patch.layout ? { layout: patch.layout as CardDraft["layout"] } : {}),
       ...(patch.musicChoice ? { musicChoice: patch.musicChoice } : {}),
       ...(patch.font ? { font: patch.font } : {}),
       ...(patch.type ? { type: patch.type as CardType } : {}),
