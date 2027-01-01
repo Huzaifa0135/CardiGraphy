@@ -145,10 +145,12 @@ export default function EnvelopeHero() {
           />
         ))}
 
+        <div className="envelope-lining" aria-hidden="true" />
         <div className="envelope-body" />
+        <div className="flap-shadow" aria-hidden="true" />
         <div className="envelope-flap" />
         <div className="wax-seal" aria-hidden="true">
-          C
+          C<span className="seal-shard shard-1" aria-hidden="true" /><span className="seal-shard shard-2" aria-hidden="true" /><span className="seal-shard shard-3" aria-hidden="true" /><span className="seal-shard shard-4" aria-hidden="true" />
         </div>
 
         <div
@@ -193,13 +195,13 @@ export default function EnvelopeHero() {
           <div className="arch-content relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
             <p
               className="reveal-line text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep"
-              style={{ transitionDelay: "2s" }}
+              style={{ transitionDelay: "3.55s" }}
             >
               Together with their families
             </p>
             <h2
               className="reveal-line mt-3 font-serif text-3xl leading-tight text-sage-deep sm:text-4xl"
-              style={{ transitionDelay: "2.15s" }}
+              style={{ transitionDelay: "3.7s" }}
             >
               Ayesha
               <span className="mx-2 font-serif italic text-gold">&amp;</span>
@@ -207,23 +209,23 @@ export default function EnvelopeHero() {
             </h2>
             <div
               className="reveal-line mt-4 h-px w-24 bg-gold/70"
-              style={{ transitionDelay: "2.3s" }}
+              style={{ transitionDelay: "3.85s" }}
             />
             <p
               className="reveal-line mt-4 font-serif text-base italic text-ink/80"
-              style={{ transitionDelay: "2.45s" }}
+              style={{ transitionDelay: "4s" }}
             >
               request the honour of your presence
             </p>
             <p
               className="reveal-line mt-3 text-sm font-semibold tracking-wide text-sage-deep"
-              style={{ transitionDelay: "2.6s" }}
+              style={{ transitionDelay: "4.15s" }}
             >
               Saturday · 14 February 2027 · 7:00 PM
             </p>
             <p
               className="reveal-line mt-1 text-xs text-ink/70"
-              style={{ transitionDelay: "2.75s" }}
+              style={{ transitionDelay: "4.3s" }}
             >
               Rosewood Gardens, Lahore
             </p>
