@@ -110,3 +110,5 @@ tests/          Day-by-day test suites (node --test)
 Design: sage / ivory / gold, elegant serif type, original design and assets
 only. Urdu/English mode with RTL, lite mode for slow phones, and
 reduced-motion support are built in.
+
+<!-- deploy -->
