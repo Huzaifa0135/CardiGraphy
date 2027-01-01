@@ -2524,3 +2524,80 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
 .lite-mode .envelope.is-open .flap-back,.lite-mode .envelope.is-open .wax-seal,
 .lite-mode .envelope.is-open .seal-half-l,.lite-mode .envelope.is-open .seal-half-r{animation:none}
 .lite-mode .envelope.is-open .wax-seal{background:transparent;box-shadow:none;opacity:0}
+
+/* =====================================================================
+   OPENING V15 (slow/hold seal split only — v14 passes kept)
+   Timeline ~4.8s: solid seal strains 0-.55s, crack draws .18-.55s,
+   base disc OFF / clipped halves ON at .55s (one disc, no doubles),
+   halves separate slowly .55-1.25s, HOLD attached 1.25-1.85s
+   (left on pocket, right at flap tip, fully opaque), flap peel
+   starts 1.85s only after the split is readable, halves fall/fade
+   1.85-2.4s as the flap lifts. Card 2.75-3.9s, cover 3.8-4.8s.
+   ===================================================================== */
+/* Crack draws across the solid disc before it splits */
+.envelope.is-open .seal-crack-line{animation:crack-draw-v15 .37s ease .18s both}
+@keyframes crack-draw-v15{
+  0%{opacity:0;transform:translateX(-50%) rotate(4deg) scaleY(0)}
+  70%{opacity:1;transform:translateX(-50%) rotate(4deg) scaleY(1)}
+  100%{opacity:1;transform:translateX(-50%) rotate(4deg) scaleY(1)}}
+/* Solid base disc strains, then swaps OFF at .55s as halves swap ON */
+.envelope.is-open .wax-seal{animation:seal-base-v15 .5s ease .05s both}
+@keyframes seal-base-v15{
+  0%{transform:translate(-50%,-50%) scale(1) rotate(0);
+    background:radial-gradient(circle at 34% 26%,rgba(255,246,214,.95),transparent 42%),radial-gradient(circle at 52% 56%,var(--gold-light),var(--gold) 58%,var(--gold-deep) 94%);
+    box-shadow:0 10px 20px rgba(47,51,36,.45),0 3px 6px rgba(47,51,36,.35),inset 0 2px 4px rgba(255,248,220,.8),inset 0 -7px 11px rgba(90,62,8,.6)}
+  55%{transform:translate(-50%,-51%) scale(1.03) rotate(-1.2deg);
+    background:radial-gradient(circle at 34% 26%,rgba(255,246,214,.95),transparent 42%),radial-gradient(circle at 52% 56%,var(--gold-light),var(--gold) 58%,var(--gold-deep) 94%);
+    box-shadow:0 10px 20px rgba(47,51,36,.45),0 3px 6px rgba(47,51,36,.35),inset 0 2px 4px rgba(255,248,220,.8),inset 0 -7px 11px rgba(90,62,8,.6)}
+  82%{transform:translate(-50%,-50%) scale(1.015) rotate(.6deg);
+    background:radial-gradient(circle at 34% 26%,rgba(255,246,214,.95),transparent 42%),radial-gradient(circle at 52% 56%,var(--gold-light),var(--gold) 58%,var(--gold-deep) 94%);
+    box-shadow:0 10px 20px rgba(47,51,36,.45),0 3px 6px rgba(47,51,36,.35),inset 0 2px 4px rgba(255,248,220,.8),inset 0 -7px 11px rgba(90,62,8,.6)}
+  100%{transform:translate(-50%,-50%) scale(1) rotate(0);
+    background:transparent;box-shadow:none}}
+/* Halves: separate slowly, HOLD attached ~.6s, then fall/fade */
+.envelope.is-open .seal-half-l{animation:seal-l-v15 1.85s cubic-bezier(.3,.7,.4,1) .55s both}
+.envelope.is-open .seal-half-r{animation:seal-r-v15 1.85s cubic-bezier(.3,.7,.4,1) .55s both}
+@keyframes seal-l-v15{0%{opacity:0;visibility:visible;transform:translate(0,0) rotate(0)}
+  3%{opacity:1;visibility:visible;transform:translate(0,0) rotate(0)}
+  38%{opacity:1;transform:translate(-8px,5px) rotate(-8deg)}
+  70%{opacity:1;transform:translate(-8px,5px) rotate(-8deg)}
+  88%{opacity:1;transform:translate(-13px,18px) rotate(-16deg)}
+  100%{opacity:0;visibility:hidden;transform:translate(-17px,36px) rotate(-24deg)}}
+@keyframes seal-r-v15{0%{opacity:0;visibility:visible;transform:translate(0,0) rotate(0)}
+  3%{opacity:1;visibility:visible;transform:translate(0,0) rotate(0)}
+  38%{opacity:1;transform:translate(8px,-6px) rotate(8deg)}
+  70%{opacity:1;transform:translate(8px,-6px) rotate(8deg)}
+  88%{opacity:1;transform:translate(12px,-20px) rotate(16deg)}
+  100%{opacity:0;visibility:hidden;transform:translate(15px,-32px) rotate(24deg)}}
+.envelope.is-open .seal-shard{animation:shard-fall .6s cubic-bezier(.5,0,.8,.6) .6s both}
+/* Flap peel starts 1.85s, after the held split; bend kept, corners in */
+.envelope.is-open .envelope-flap{animation:flap-v14 1.35s linear 1.85s both}
+.envelope.is-open .flap-front{animation:flap-bend-front-v14 1.35s linear 1.85s both}
+.envelope.is-open .flap-back{animation:flap-bend-back-v14 1.35s linear 1.85s both;
+  transition:opacity .45s ease 2.55s,visibility 0s linear 2.55s}
+.envelope.is-open .env-interior{transition:opacity .45s ease 2.45s,visibility 0s linear 2.45s}
+.envelope.is-open .mouth-liner,.envelope.is-open .mouth-wall{
+  transition:opacity .5s ease 2.55s,visibility 0s linear 2.55s}
+.envelope.is-open .mouth-shadow{transition:opacity .4s ease 2.65s,visibility 0s linear 2.65s}
+/* Downstream beats shifted so total stays ~4.8s */
+.envelope.is-open{animation:env-lift-v13 4.9s cubic-bezier(.3,.7,.3,1) backwards}
+.envelope.is-open .env-pocket,.envelope.is-open .env-interior{
+  animation:env-recede-v12 1.15s ease 2.75s both}
+.envelope.is-open .card-window{animation:card-window-v12 1.15s ease 2.75s both}
+.envelope.is-open .arch-card{animation:card-emerge-v13 1.15s cubic-bezier(.3,.68,.28,1) 2.75s backwards}
+.envelope.is-open .card-cover{animation:cover-open-v10 1s cubic-bezier(.45,.05,.25,1) 3.8s both}
+.envelope.is-open .cover-front{animation:cover-front-v10 1s linear 3.8s both}
+.envelope.is-open .cover-inside{animation:cover-inside-v10 1s linear 3.8s both}
+.envelope.is-open .cover-spine{animation:cover-spine-v9 1s ease 3.8s both}
+.envelope.is-open .arch-card::before{animation:glint-clipped .6s ease 4.65s 1 both}
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open .envelope-flap,.envelope.is-open .flap-front,
+  .envelope.is-open .flap-back,.envelope.is-open .wax-seal,
+  .envelope.is-open .seal-half-l,.envelope.is-open .seal-half-r,
+  .envelope.is-open .seal-crack-line,.envelope.is-open .seal-shard{animation:none}
+  .envelope.is-open .wax-seal{background:transparent;box-shadow:none}}
+.lite-mode .envelope.is-open .envelope-flap,.lite-mode .envelope.is-open .flap-front,
+.lite-mode .envelope.is-open .flap-back,.lite-mode .envelope.is-open .wax-seal,
+.lite-mode .envelope.is-open .seal-half-l,.lite-mode .envelope.is-open .seal-half-r,
+.lite-mode .envelope.is-open .seal-crack-line,.lite-mode .envelope.is-open .seal-shard{animation:none}
+.lite-mode .envelope.is-open .wax-seal{background:transparent;box-shadow:none;opacity:0}
