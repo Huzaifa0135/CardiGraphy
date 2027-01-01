@@ -12,11 +12,12 @@ test("flap geometry: hinge origin top, negative rotation, tip up/back", () => {
   assert.ok(!/rotateX\((?!-|0deg)/.test(v5), "no positive (toward-viewer) flap rotation in v5");
 });
 
-test("flap settled behind envelope, width within envelope, slim tip peek", () => {
-  assert.ok(v5.includes("left:1px;right:1px"), "corners inset, never beyond envelope width");
-  assert.ok(v5.includes("100%{z-index:0;transform:perspective(1150px) translateY(84%) rotateX(-176deg)}"),
-    "final: z behind envelope, folded down behind body, tip peeks above top edge");
-  assert.ok(v5.includes("55%{z-index:0"), "drops behind envelope past vertical");
+test("flap settled standing open behind card (v6 supersedes v5 fold-down)", () => {
+  const v6 = css.slice(css.indexOf("OPENING V6"));
+  assert.ok(v6.includes("left:0;right:0;top:0"), "hinge planted full width at top corners");
+  assert.ok(v6.includes("100%{z-index:0;transform:perspective(1150px) rotateX(-162deg)}"),
+    "final: behind card, tip up above top edge, attached at hinge");
+  assert.ok(!v6.includes("translateY("), "v5 translateY fold-down removed in v6");
 });
 
 test("seal monogram splits with halves, no ghost bridge or spike", () => {
