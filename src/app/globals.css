@@ -2265,3 +2265,109 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
 .lite-mode .envelope.is-open .env-interior{animation:none}
 .lite-mode .envelope.is-open .arch-card{animation:none;opacity:1;transform:translate(-50%,-58%) scale(1)}
 .lite-mode .card-cover{display:none}
+
+/* =====================================================================
+   OPENING V12 (final-defect fixes, total ~4.35s)
+   1 eyebrow contained in arch, leaves clear 2 slow bending flap peel
+   3 one seal splits (no remnant duplicate) 4 tucked crisp settle
+   ===================================================================== */
+/* 1) Eyebrow: smaller, tighter tracking, inside arch curve, wraps */
+.card-eyebrow{font-size:.54rem;letter-spacing:.16em;max-width:72%;margin-inline:auto;
+  line-height:1.55;text-wrap:balance;overflow-wrap:break-word}
+.arch-content{max-width:100%;overflow:hidden}
+.arch-content p,.arch-content h1,.arch-content h2{max-width:88%;overflow-wrap:break-word}
+.layout-royal-frame .card-eyebrow,.layout-minimal-modern .card-eyebrow,
+.layout-photo-hero .card-eyebrow,.layout-split .card-eyebrow{max-width:92%}
+.botanical-arch .leaf{scale:.58;opacity:.72}
+.botanical-arch .leaf:nth-child(1){translate:-10px -6px}
+.botanical-arch .leaf:nth-child(2){translate:-6px -10px}
+.botanical-arch .leaf:nth-child(3){translate:0 -12px}
+.botanical-arch .leaf:nth-child(4){translate:6px -10px}
+.botanical-arch .leaf:nth-child(5){translate:10px -6px}
+.botanical-arch .leaf:nth-child(6){translate:-12px 4px}
+.botanical-arch .leaf:nth-child(7){translate:12px 4px}
+.card-preview .leaf{scale:.58;opacity:.72}
+/* 2) Flap: 1.85s peel (proportionally slow), clip-path bend = tip lag */
+.envelope.is-open .envelope-flap{animation:flap-v12 1.85s linear .35s both}
+@keyframes flap-v12{
+  0%{z-index:6;transform:perspective(1150px) rotateX(0) skewX(0) scaleY(1)}
+  12%{z-index:6;transform:perspective(1150px) rotateX(-10deg) skewX(-2deg) scaleY(.972)}
+  24%{z-index:6;transform:perspective(1150px) rotateX(-26deg) skewX(-3deg) scaleY(.955)}
+  36%{z-index:6;transform:perspective(1150px) rotateX(-46deg) skewX(2.4deg) scaleY(.962)}
+  48%{z-index:6;transform:perspective(1150px) rotateX(-68deg) skewX(-1.8deg) scaleY(.978)}
+  58%{z-index:6;transform:perspective(1150px) rotateX(-88deg) skewX(1.2deg) scaleY(.99)}
+  68%{z-index:0;transform:perspective(1150px) rotateX(-110deg) skewX(-.8deg)}
+  78%{z-index:0;transform:perspective(1150px) rotateX(-132deg) skewX(.6deg)}
+  87%{z-index:0;transform:perspective(1150px) rotateX(-150deg) skewX(-.3deg)}
+  94%{z-index:0;transform:perspective(1150px) rotateX(-166deg)}
+  100%{z-index:0;transform:perspective(1150px) rotateX(-162deg) skewX(0) scaleY(1)}}
+.envelope.is-open .flap-front{animation:flap-bend-front-v12 1.85s linear .35s both}
+@keyframes flap-bend-front-v12{
+  0%,100%{clip-path:polygon(0 0,100% 0,50% 100%)}
+  24%{clip-path:polygon(0 0,100% 0,62% 72%,54% 96%,46% 100%,38% 72%)}
+  48%{clip-path:polygon(0 0,100% 0,64% 78%,50% 100%,36% 78%)}
+  72%{clip-path:polygon(0 0,100% 0,60% 82%,50% 100%,40% 82%)}}
+.envelope.is-open .flap-back{animation:flap-bend-back-v12 1.85s linear .35s both;
+  transition:opacity .45s ease 1.45s,visibility 0s linear 1.45s}
+@keyframes flap-bend-back-v12{
+  0%,100%{clip-path:polygon(0 100%,100% 100%,50% 0)}
+  48%{clip-path:polygon(0 100%,100% 100%,64% 22%,50% 0,36% 22%)}
+  72%{clip-path:polygon(0 100%,100% 100%,60% 18%,50% 0,40% 18%)}}
+.envelope.is-open .env-interior{transition:opacity .45s ease 1.55s,visibility 0s linear 1.55s}
+.envelope.is-open .mouth-liner,.envelope.is-open .mouth-wall{
+  transition:opacity .5s ease 1.65s,visibility 0s linear 1.65s}
+.envelope.is-open .mouth-shadow{transition:opacity .4s ease 1.75s,visibility 0s linear 1.75s}
+/* Trimmed sequence: card 2.05-3.3, cover 3.25-4.35 */
+.envelope.is-open{animation:env-lift-v9 4.6s cubic-bezier(.3,.7,.3,1) both}
+.envelope.is-open .env-pocket,.envelope.is-open .env-interior{
+  animation:env-recede-v12 1.25s ease 2.05s both}
+@keyframes env-recede-v12{0%{transform:translateY(0) scale(1);opacity:1}
+  55%{transform:translateY(24px) scale(.968);opacity:1}
+  100%{transform:translateY(46px) scale(.94);opacity:1}}
+.envelope.is-open .card-window{animation:card-window-v12 1.25s ease 2.05s both}
+@keyframes card-window-v12{
+  0%{z-index:2;clip-path:inset(27.6% 0 11.5% 0 round 12px)}
+  30%{z-index:2;clip-path:inset(15% 0 11.5% 0 round 12px)}
+  62%{z-index:2;clip-path:inset(4% 0 9% 0 round 12px)}
+  82%{z-index:2;clip-path:inset(0 0 6% 0 round 12px)}
+  100%{z-index:6;clip-path:inset(0 0 5% 0 round 12px)}}
+.envelope.is-open .arch-card{animation:card-emerge-v12 1.25s cubic-bezier(.3,.68,.28,1) 2.05s both}
+@keyframes card-emerge-v12{
+  0%{opacity:0;transform:perspective(1250px) translate(-50%,-36%) scale(.8) rotateX(5deg)}
+  12%{opacity:1;transform:perspective(1250px) translate(-50.4%,-43%) scale(.83) rotateX(4deg) rotateZ(-.7deg)}
+  34%{transform:perspective(1250px) translate(-49.6%,-54%) scale(.89) rotateX(2.5deg) rotateZ(.6deg)}
+  58%{transform:perspective(1250px) translate(-50.3%,-66%) scale(.95) rotateX(1deg) rotateZ(-.4deg)}
+  80%{transform:perspective(1250px) translate(-50%,-60%) scale(1.005) rotateZ(.08deg)}
+  100%{opacity:1;transform:perspective(1250px) translate(-50%,-54%) scale(1) rotateZ(0) rotateX(0) rotateY(0)}}
+.envelope.is-open .card-cover{animation:cover-open-v10 1.1s cubic-bezier(.45,.05,.25,1) 3.25s both}
+.envelope.is-open .cover-front{animation:cover-front-v10 1.1s linear 3.25s both}
+.envelope.is-open .cover-inside{animation:cover-inside-v10 1.1s linear 3.25s both}
+.envelope.is-open .cover-spine{animation:cover-spine-v9 1.1s ease 3.25s both}
+.envelope.is-open .arch-card::before{animation:glint-clipped .6s ease 4.3s 1 both}
+/* 3) One seal: remnant gone, halves split pocket/flap directions */
+.seal-remnant{display:none!important}
+.envelope.is-open .seal-half-l{animation:seal-l-v12 1.05s cubic-bezier(.3,.7,.4,1) .28s both}
+.envelope.is-open .seal-half-r{animation:seal-r-v12 1.05s cubic-bezier(.3,.7,.4,1) .28s both}
+@keyframes seal-l-v12{0%{opacity:0;visibility:visible;transform:translate(0,0) rotate(0)}
+  16%{opacity:1;visibility:visible;transform:translate(-3px,2px) rotate(-3deg)}
+  55%{opacity:1;transform:translate(-12px,12px) rotate(-13deg)}
+  100%{opacity:0;visibility:hidden;transform:translate(-17px,34px) rotate(-24deg)}}
+@keyframes seal-r-v12{0%{opacity:0;visibility:visible;transform:translate(0,0) rotate(0)}
+  16%{opacity:1;visibility:visible;transform:translate(3px,-3px) rotate(3deg)}
+  55%{opacity:1;transform:translate(11px,-16px) rotate(13deg)}
+  100%{opacity:0;visibility:hidden;transform:translate(15px,-30px) rotate(24deg)}}
+/* 4) Crisp settle text, no soft shadows/blur */
+.arch-content,.arch-content p{text-shadow:none;filter:none}
+.arch-card[data-dark="true"] .arch-content p{text-shadow:0 1px 1px rgba(0,0,0,.35)}
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open .envelope-flap,.envelope.is-open .flap-front,
+  .envelope.is-open .flap-back,.envelope.is-open .env-pocket,
+  .envelope.is-open .env-interior,.envelope.is-open .card-window,
+  .envelope.is-open .seal-half-l,.envelope.is-open .seal-half-r{animation:none}
+  .envelope.is-open .arch-card{animation:none;opacity:1;transform:translate(-50%,-54%) scale(1)}
+  .card-cover{display:none}}
+.lite-mode .envelope.is-open .envelope-flap,.lite-mode .envelope.is-open .flap-front,
+.lite-mode .envelope.is-open .flap-back,.lite-mode .envelope.is-open .env-pocket,
+.lite-mode .envelope.is-open .env-interior,.lite-mode .envelope.is-open .card-window{animation:none}
+.lite-mode .envelope.is-open .arch-card{animation:none;opacity:1;transform:translate(-50%,-54%) scale(1)}
+.lite-mode .card-cover{display:none}

@@ -65,7 +65,7 @@ export default function CardPreview({
         <span className="leaf" style={{ top: "4%", right: "12%", transform: "rotate(38deg)" }} />
 
         <p
-          className="text-[0.62rem] font-semibold uppercase tracking-[0.35em]"
+          className="card-eyebrow font-semibold uppercase"
           style={{ color: accent, fontFamily: "Inter, system-ui, sans-serif" }}
         >
           {draft.type}
