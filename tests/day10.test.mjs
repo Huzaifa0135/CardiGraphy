@@ -6,13 +6,13 @@ const hero = readFileSync(new URL("../src/components/EnvelopeHero.tsx", import.m
 const guest = readFileSync(new URL("../src/components/GuestCard.tsx", import.meta.url), "utf8");
 
 test("rebuilt opening choreography ~2.5s overlapping", () => {
-  for (const k of ["seal-crack-new","shard-fall","card-emerge-settle","glint-clipped","petal-drift","env-pocket","env-interior","flap-front","flap-back"])
+  for (const k of ["seal-split-l","shard-fall","card-emerge-v3","glint-clipped","petal-drift","env-pocket","env-interior","flap-front","flap-back"])
     assert.ok(css.includes(k), k);
-  assert.ok(css.includes("animation: card-emerge-settle 1.6s cubic-bezier(.25,.75,.3,1) .52s both"));
+  assert.ok(css.includes("card-emerge-v3 1.35s cubic-bezier(.28,.72,.26,1) 1.65s"));
   assert.ok(css.includes("transform: translate(-50%,-50%) scale(1.03)"), "centre settle");
 });
 test("real hinged flap, same sage paper, subtle lining back", () => {
-  assert.ok(css.includes("transform: rotateX(-176deg)"), "hinge rotation");
+  assert.ok(css.includes("rotateX(-163deg)"), "hinge rotation rests behind");
   assert.ok(css.includes("backface-visibility: hidden"));
   assert.ok(css.includes("#879a6e"), "flap sage like body");
   assert.ok(!css.split("REBUILT OPENING")[1].includes("repeating-linear-gradient(45deg"), "no checker lining");
