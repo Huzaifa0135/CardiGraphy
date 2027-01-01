@@ -55,11 +55,11 @@ const PLANS = [
 export default function Home() {
   return (
     <main id="main-content" className="min-h-screen">
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-5">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 sm:px-5 py-5">
         <p className="font-serif text-2xl font-semibold text-sage-deep">
           Cardi<span className="text-gold">Graphy</span>
         </p>
-        <nav className="hidden gap-7 text-sm font-medium text-ink/75 sm:flex">
+        <nav className="order-3 flex w-full flex-wrap justify-center gap-x-4 gap-y-1 text-[13px] font-medium text-ink/75 sm:order-none sm:w-auto sm:justify-start sm:gap-x-5 sm:text-sm lg:gap-7">
           <Link href="/templates" className="hover:text-sage-deep">Templates</Link>
           <Link href="/create" className="hover:text-sage-deep">Smart Prompt</Link>
           <Link href="/studio" className="hover:text-sage-deep">Studio</Link>
@@ -75,11 +75,11 @@ export default function Home() {
         </Link>
       </header>
 
-      <section className="mx-auto w-full max-w-6xl px-5 pb-10 pt-4 text-center sm:pt-8">
+      <section className="mx-auto w-full max-w-6xl px-4 sm:px-5 pb-10 pt-4 text-center sm:pt-8">
         <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-deep">
           3D motion cards for every occasion
         </p>
-        <h1 className="mx-auto mt-4 max-w-3xl font-serif text-4xl leading-tight text-sage-deep sm:text-5xl">
+        <h1 className="mx-auto mt-4 max-w-3xl font-serif text-[clamp(1.85rem,7.5vw,3rem)] leading-[1.12] text-sage-deep">
           Send a card that opens
           <span className="italic text-gold"> like a real card</span>
         </h1>
@@ -94,8 +94,8 @@ export default function Home() {
       </section>
 
       <section id="templates" className="bg-sage-paper/60 py-16">
-        <div className="mx-auto w-full max-w-6xl px-5">
-          <h2 className="text-center font-serif text-3xl text-sage-deep">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-5">
+          <h2 className="text-center font-serif text-[clamp(1.45rem,5.5vw,1.875rem)] leading-tight text-sage-deep">
             Templates for any card type
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-sm text-ink/70">
@@ -131,8 +131,8 @@ export default function Home() {
       </section>
 
       <section id="features" className="py-16">
-        <div className="mx-auto w-full max-w-6xl px-5">
-          <h2 className="text-center font-serif text-3xl text-sage-deep">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-5">
+          <h2 className="text-center font-serif text-[clamp(1.45rem,5.5vw,1.875rem)] leading-tight text-sage-deep">
             Everything inside one link
           </h2>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -150,8 +150,8 @@ export default function Home() {
       </section>
 
       <section id="plans" className="bg-sage-deep py-16 text-ivory">
-        <div className="mx-auto w-full max-w-6xl px-5">
-          <h2 className="text-center font-serif text-3xl">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-5">
+          <h2 className="text-center font-serif text-[clamp(1.45rem,5.5vw,1.875rem)] leading-tight">
             Free first, then simple tokens
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-sm text-ivory/80">

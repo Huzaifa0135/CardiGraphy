@@ -604,3 +604,119 @@ body {
 }
 .lite-mode .card-preview { transform: none; }
 .lite-mode .arch-card::before { opacity: 0.4; }
+
+/* ---------- Full responsive layer (all screens 320px -> 1440px+) ----------
+   Guarantees: no horizontal overflow, no clipped/overlapping text,
+   centred envelope/card on small phones, usable forms and tap targets.
+   Approved sage/ivory/gold look and animations unchanged. */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img,
+video,
+audio,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+h1, h2, h3, p, li, a, button, span {
+  overflow-wrap: break-word;
+}
+
+/* Grid/flex children may shrink instead of forcing overflow. */
+.grid > *,
+.flex > * {
+  min-width: 0;
+}
+
+/* Inputs never zoom the page on iOS and stay full-width usable. */
+input,
+select,
+textarea {
+  max-width: 100%;
+  font-size: 16px;
+}
+@media (min-width: 640px) {
+  input, select, textarea { font-size: inherit; }
+}
+
+/* 44px tap targets everywhere on touch/small screens. */
+@media (max-width: 768px), (pointer: coarse) {
+  button,
+  nav a,
+  [role="button"] {
+    min-height: 44px;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* Wide letter-spacing labels shrink tracking on small screens. */
+@media (max-width: 640px) {
+  [class~="tracking-[0.35em]"] { letter-spacing: 0.18em; }
+  [class~="tracking-[0.3em]"] { letter-spacing: 0.16em; }
+  [class~="tracking-[0.2em]"] { letter-spacing: 0.12em; }
+}
+
+/* Envelope + card: fully visible and centred at every width.
+   Card width caps by viewport so the settled 1.05 scale never clips. */
+.envelope {
+  width: min(100%, 560px);
+}
+.arch-card {
+  width: min(80%, 400px, 76vw);
+}
+.wax-seal {
+  width: clamp(54px, 17vw, 74px);
+  height: clamp(54px, 17vw, 74px);
+  font-size: clamp(1rem, 4.5vw, 1.35rem);
+}
+.leaf {
+  width: clamp(20px, 7vw, 34px);
+  height: clamp(9px, 3vw, 14px);
+}
+
+/* Card message text scales with the card, never clips long names/Urdu. */
+.arch-card .arch-content {
+  padding-inline: clamp(0.9rem, 5vw, 1.5rem);
+}
+.arch-card h1,
+.arch-card h2 {
+  font-size: clamp(1.35rem, 7.2vw, 2.25rem);
+  line-height: 1.15;
+  max-width: 100%;
+}
+.card-preview h3 {
+  font-size: clamp(1.4rem, 6.5vw, 1.875rem);
+}
+.card-preview .arch-content {
+  padding-inline: clamp(1rem, 6vw, 1.5rem);
+}
+
+/* Small phones (320-430px): tighter stage, smaller seal ring, petals in. */
+@media (max-width: 480px) {
+  .envelope-stage:has(.envelope.is-open) {
+    padding-block: clamp(3.6rem, 16vw, 5rem);
+  }
+  .botanical-arch { inset: 8px; }
+  .arch-card { border-radius: 999px 999px 14px 14px; }
+  .petal { width: 10px; height: 13px; }
+}
+
+/* Tablet (768px): comfortable two-column rhythm already via sm/md grids;
+   keep envelope prominent but not oversized. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .envelope { width: min(100%, 520px); }
+}
+
+/* Large desktop (1440px+): content stays centred, type does not stretch. */
+@media (min-width: 1440px) {
+  body { font-size: 17px; }
+}

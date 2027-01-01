@@ -414,7 +414,7 @@ export default function GuestCard() {
           )}
         </div>
 
-        <div className="mt-40 flex flex-wrap items-center justify-center gap-3 sm:mt-48">
+        <div className="mt-32 flex flex-wrap sm:mt-40 items-center justify-center gap-3 sm:mt-48">
           {open ? (
             <>
               <span aria-live="polite" className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-ivory px-4 py-2 text-xs font-semibold text-gold-deep">
@@ -471,7 +471,7 @@ export default function GuestCard() {
                       [t.seconds, countdown.seconds],
                     ] as const
                   ).map(([label, value]) => (
-                    <div key={label} className="w-14 min-w-0 rounded-2xl bg-sage-paper/70 px-1 py-3 sm:w-16 sm:px-2">
+                    <div key={label} className="w-[3.4rem] min-w-0 rounded-2xl bg-sage-paper/70 px-1 py-3 min-[375px]:w-14 sm:w-16 sm:px-2">
                       <p className="font-serif text-2xl text-sage-deep">{value}</p>
                       <p className="text-[0.65rem] font-semibold uppercase tracking-widest text-ink/70">{label}</p>
                     </div>
