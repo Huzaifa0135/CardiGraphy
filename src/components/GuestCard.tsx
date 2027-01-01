@@ -349,6 +349,10 @@ export default function GuestCard() {
               fontFamily: card.font || undefined,
               ["--tilt-x" as string]: `${lite ? 0 : tilt.x}deg`,
               ["--tilt-y" as string]: `${lite ? 0 : tilt.y}deg`,
+              ["--tilt-x-num" as string]: lite ? 0 : tilt.x,
+              ["--tilt-y-num" as string]: lite ? 0 : tilt.y,
+              ["--glare-x" as string]: `${50 + (lite ? 0 : tilt.y) * 2.2}%`,
+              ["--glare-y" as string]: `${22 - (lite ? 0 : tilt.x) * 2}%`,
             }}
             onPointerDown={(e) => {
               if (open && !lite) dragging.current = { px: e.clientX, py: e.clientY };
@@ -370,7 +374,7 @@ export default function GuestCard() {
                 <span key={i} className="leaf" style={{ ...leaf, transform: `rotate(${leaf.rotate})` }} />
               ))}
             </div>
-            <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
+            <div className="arch-content relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
               {card.subtitle ? (
                 <p className="reveal-line card-text-wrap max-w-full text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep" style={{ transitionDelay: "2s" }}>
                   {card.subtitle}

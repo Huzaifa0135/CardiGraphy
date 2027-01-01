@@ -156,6 +156,10 @@ export default function EnvelopeHero() {
           style={{
             ["--tilt-x" as string]: `${tilt.x}deg`,
             ["--tilt-y" as string]: `${tilt.y}deg`,
+            ["--tilt-x-num" as string]: tilt.x,
+            ["--tilt-y-num" as string]: tilt.y,
+            ["--glare-x" as string]: `${50 + tilt.y * 2.2}%`,
+            ["--glare-y" as string]: `${22 - tilt.x * 2}%`,
           }}
           onPointerDown={(e) => {
             if (!open) return;
@@ -186,7 +190,7 @@ export default function EnvelopeHero() {
               />
             ))}
           </div>
-          <div className="relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
+          <div className="arch-content relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
             <p
               className="reveal-line text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep"
               style={{ transitionDelay: "2s" }}
