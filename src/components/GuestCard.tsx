@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BUILT_IN_TUNES, TEMPLATES, draftFromTemplate, paletteByName } from "@/lib/templates";
+import { BUILT_IN_TUNES, TEMPLATES, draftFromTemplate, normalizeLayout, normalizeOpening, paletteByName } from "@/lib/templates";
 import {
   buildIcs,
   countdownParts,
@@ -26,10 +26,9 @@ import {
 } from "@/lib/day4.mjs";
 
 const PETALS = [
-  { left: "8%", delay: "1.6s" }, { left: "18%", delay: "2.4s" },
-  { left: "30%", delay: "1.9s" }, { left: "44%", delay: "2.9s" },
-  { left: "56%", delay: "2.1s" }, { left: "68%", delay: "3.2s" },
-  { left: "80%", delay: "1.7s" }, { left: "90%", delay: "2.6s" },
+  { left: "14%", delay: "0.85s" }, { left: "28%", delay: "1.15s" },
+  { left: "42%", delay: "0.95s" }, { left: "58%", delay: "1.3s" },
+  { left: "72%", delay: "1.05s" }, { left: "86%", delay: "1.45s" },
 ];
 
 const LEAVES = [
@@ -285,6 +284,10 @@ export default function GuestCard() {
           "--sage-paper": palette.soft,
           "--ivory": palette.paper,
           "--gold": accent,
+          "--card-paper": palette.paper,
+          "--card-ink": palette.ink ?? "#2f3324",
+          "--palette-deep": palette.deep,
+          "--palette-mid": palette.mid,
         } as React.CSSProperties
       }
     >
@@ -317,7 +320,7 @@ export default function GuestCard() {
               ? "Opened invitation card. Use arrow keys to tilt the card."
               : "Tap anywhere to open the envelope"
           }
-          className={`envelope ${open ? "is-open" : ""}`}
+          className={`envelope opening-${normalizeOpening(card.opening)} ${open ? "is-open" : ""}`}
           onClick={handleOpen}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
@@ -337,16 +340,11 @@ export default function GuestCard() {
           {!lite && PETALS.map((p, i) => (
             <span key={i} className="petal" style={{ left: p.left, animationDelay: p.delay }} />
           ))}
-          <div className="envelope-lining" aria-hidden="true" />
-          <div className="envelope-body" />
-          <div className="flap-shadow" aria-hidden="true" />
-          <div className="envelope-flap" />
-          <div className="wax-seal" aria-hidden="true">
-            {(card.title.trim()[0] ?? "C").toUpperCase()}<span className="seal-shard shard-1" aria-hidden="true" /><span className="seal-shard shard-2" aria-hidden="true" /><span className="seal-shard shard-3" aria-hidden="true" /><span className="seal-shard shard-4" aria-hidden="true" />
-          </div>
+          <div className="env-interior" aria-hidden="true" />
 
           <div
-            className="arch-card"
+            className={`arch-card layout-${normalizeLayout(card.layout)}`}
+            data-dark={palette.dark ? "true" : undefined}
             style={{
               fontFamily: card.font || undefined,
               ["--tilt-x" as string]: `${lite ? 0 : tilt.x}deg`,
@@ -378,34 +376,48 @@ export default function GuestCard() {
             </div>
             <div className="arch-content relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
               {card.subtitle ? (
-                <p className="reveal-line card-text-wrap max-w-full text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep" style={{ transitionDelay: "3.55s" }}>
+                <p className="reveal-line card-text-wrap max-w-full text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep">
                   {card.subtitle}
                 </p>
               ) : null}
-              <h1 className="reveal-line card-text-wrap mt-3 max-w-full font-serif text-3xl leading-tight text-sage-deep sm:text-4xl" style={{ transitionDelay: "3.7s" }}>
+              <h1 className="reveal-line card-text-wrap mt-3 max-w-full font-serif text-3xl leading-tight text-sage-deep sm:text-4xl">
                 {card.title}
               </h1>
-              <div className="reveal-line mt-4 h-px w-24 bg-gold/70" style={{ transitionDelay: "3.85s" }} />
+              <div className="reveal-line mt-4 h-px w-24 bg-gold/70" />
               {card.wording ? (
-                <p className="reveal-line card-text-wrap mt-4 max-w-full font-serif text-base italic text-ink/80" style={{ transitionDelay: "4s" }}>
+                <p className="reveal-line card-text-wrap mt-4 max-w-full font-serif text-base italic text-ink/80">
                   {card.wording}
                 </p>
               ) : null}
               {dateLine ? (
-                <p className="reveal-line mt-3 text-sm font-semibold tracking-wide text-sage-deep" style={{ transitionDelay: "4.15s" }}>
+                <p className="reveal-line mt-3 text-sm font-semibold tracking-wide text-sage-deep">
                   {dateLine}
                 </p>
               ) : null}
               {card.venue ? (
-                <p className="reveal-line card-text-wrap mt-1 max-w-full text-xs text-ink/70" style={{ transitionDelay: "4.3s" }}>
+                <p className="reveal-line card-text-wrap mt-1 max-w-full text-xs text-ink/70">
                   {card.venue}
                 </p>
               ) : null}
             </div>
           </div>
 
+          <div className="wax-seal" aria-hidden="true">
+            {(card.title.trim()[0] ?? "C").toUpperCase()}<span className="seal-shard shard-1" aria-hidden="true" /><span className="seal-shard shard-2" aria-hidden="true" /><span className="seal-shard shard-3" aria-hidden="true" /><span className="seal-shard shard-4" aria-hidden="true" />
+          </div>
+          <div className="env-pocket" aria-hidden="true" />
+          <div className="envelope-flap" aria-hidden="true">
+            <span className="flap-face flap-front" />
+            <span className="flap-face flap-back" />
+          </div>
+          <div className="opening-overlay" aria-hidden="true">
+            <span className="ov ov-a" /><span className="ov ov-b" />
+            <span className="ov ov-c" /><span className="ov ov-d" />
+            <span className="ov ov-e" />
+          </div>
+
           {!open && (
-            <div className="absolute inset-x-0 bottom-[13%] z-[6] text-center">
+            <div className="absolute inset-x-0 bottom-[11%] z-[8] text-center">
               <p className="card-text-wrap px-4 font-serif text-lg italic text-ivory drop-shadow">
                 {card.guestName ? t.forGuest(card.guestName) : card.guest || t.dearGuest}
               </p>
@@ -416,7 +428,7 @@ export default function GuestCard() {
           )}
         </div>
 
-        <div className="mt-32 flex flex-wrap sm:mt-40 items-center justify-center gap-3 sm:mt-48">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           {open ? (
             <>
               <span aria-live="polite" className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-ivory px-4 py-2 text-xs font-semibold text-gold-deep">

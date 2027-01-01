@@ -9,6 +9,8 @@ import {
   DRAFTS_KEY,
   FONTS,
   LAST_DRAFT_KEY,
+  LAYOUTS,
+  OPENINGS,
   PALETTES,
   SCENES,
   TEMPLATES,
@@ -472,12 +474,12 @@ export default function StudioEditor() {
                 }`}
               >
                 <span aria-hidden className="flex -space-x-1">
-                  {[palette.deep, palette.mid, palette.accent].map((hex) => (
+                  {[palette.paper, palette.deep, palette.mid, palette.accent].map((hex) => (
                     <span key={hex} className="h-4 w-4 rounded-full border border-white"
                       style={{ background: hex }} />
                   ))}
                 </span>
-                {palette.name}
+                {palette.name}{palette.dark ? " · rich" : ""}
               </button>
             ))}
             <label className="flex items-center gap-2 rounded-full border border-sage/35 bg-white/70 px-3 py-2 text-xs font-semibold text-ink/75">
@@ -490,6 +492,33 @@ export default function StudioEditor() {
                 className="h-6 w-8 cursor-pointer rounded border-none bg-transparent"
               />
             </label>
+          </div>
+
+
+          <p className={`${labelClass} mt-6`}>Opening style — how your guest opens it</p>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Opening style">
+            {OPENINGS.map((opening) => (
+              <button key={opening.id} type="button" aria-pressed={draft.opening === opening.id}
+                onClick={() => update({ opening: opening.id })}
+                className={`rounded-2xl border p-2 text-left transition ${draft.opening === opening.id ? "border-gold bg-cream ring-2 ring-gold/40" : "border-sage/35 bg-white/70 hover:border-gold"}`}>
+                <span aria-hidden className={`picker-mini opening-mini opening-mini-${opening.id}`}><i /><i /><i /></span>
+                <span className="mt-1.5 block text-xs font-bold text-sage-deep">{opening.name}</span>
+                <span className="block text-[0.68rem] leading-snug text-ink/75">{opening.note}</span>
+              </button>
+            ))}
+          </div>
+
+          <p className={`${labelClass} mt-6`}>Card layout</p>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Card layout">
+            {LAYOUTS.map((layout) => (
+              <button key={layout.id} type="button" aria-pressed={draft.layout === layout.id}
+                onClick={() => update({ layout: layout.id })}
+                className={`rounded-2xl border p-2 text-left transition ${draft.layout === layout.id ? "border-gold bg-cream ring-2 ring-gold/40" : "border-sage/35 bg-white/70 hover:border-gold"}`}>
+                <span aria-hidden className={`picker-mini layout-mini layout-mini-${layout.id}`}><i /><i /><i /></span>
+                <span className="mt-1.5 block text-xs font-bold text-sage-deep">{layout.name}</span>
+                <span className="block text-[0.68rem] leading-snug text-ink/75">{layout.note}</span>
+              </button>
+            ))}
           </div>
 
           <div className="mt-5">

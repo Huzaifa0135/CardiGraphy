@@ -174,11 +174,35 @@ const TYPE_RULES = [
 ];
 
 const PALETTE_HINTS = [
+  ["Emerald Royal", ["emerald", "deep green", "royal green", "sabz"]],
+  ["Midnight Sapphire", ["sapphire", "midnight blue", "royal blue"]],
+  ["Royal Maroon", ["maroon", "burgundy", "wine red", "gehra lal"]],
+  ["Plum Velvet", ["plum", "purple", "violet", "jamni"]],
+  ["Teal Jewel", ["teal jewel", "jewel teal", "dark teal"]],
+  ["Charcoal Rose Gold", ["charcoal", "rose gold", "black card", "kala"]],
+  ["Sunset Terracotta", ["sunset", "burnt orange"]],
   ["Rose Garden", ["rose colour", "rose color", "pink", "gulabi"]],
   ["Midnight Gold", ["midnight", "navy", "dark blue", "black and gold"]],
   ["Teal Pearl", ["teal", "turquoise", "sea green"]],
   ["Terracotta", ["terracotta", "orange", "rust", "mehndi colour", "mehndi color"]],
   ["Sage & Gold", ["sage", "green and gold", "green", "gold"]],
+];
+
+const OPENING_HINTS = [
+  ["royal-doors", ["royal doors", "double doors", "doors opening", "darwaza", "doors"]],
+  ["arch-reveal", ["arch reveal", "curtain", "arch opening", "parda"]],
+  ["lantern-glow", ["lantern opening", "lantern glow", "fanoos opening"]],
+  ["balloon-rise", ["balloon opening", "balloons lift", "balloon rise opening"]],
+  ["rose-unfold", ["rose unfold", "petals unfold", "flower opening", "gulab"]],
+  ["classic-envelope", ["classic envelope", "envelope opening", "lifafa"]],
+];
+
+const LAYOUT_HINTS = [
+  ["royal-frame", ["royal frame", "ornate frame", "frame layout", "rectangular"]],
+  ["minimal-modern", ["minimal", "modern layout", "clean layout", "simple layout"]],
+  ["photo-hero", ["photo hero", "photo layout", "big photo", "photo on top"]],
+  ["split", ["split layout", "two panel", "two-panel", "split panel"]],
+  ["arch", ["arch layout", "arched card"]],
 ];
 
 const SCENE_HINTS = [
@@ -306,6 +330,14 @@ export function parsePrompt(prompt) {
     words.some((w) => lower.includes(w)),
   );
   if (music) understood.push("Music choice noted");
+  const opening = OPENING_HINTS.find(([, words]) =>
+    words.some((w) => lower.includes(w)),
+  );
+  if (opening) understood.push(`Opening style: ${opening[0]}`);
+  const layout = LAYOUT_HINTS.find(([, words]) =>
+    words.some((w) => lower.includes(w)),
+  );
+  if (layout) understood.push(`Card layout: ${layout[0]}`);
 
   return {
     type,
@@ -317,6 +349,8 @@ export function parsePrompt(prompt) {
     time,
     venue,
     paletteName: palette?.[0] ?? "",
+    opening: opening?.[0] ?? "",
+    layout: layout?.[0] ?? "",
     scene: scene?.[0] ?? "",
     musicChoice: music?.[0] ?? "",
     understood,
@@ -385,6 +419,20 @@ export function refinePrompt(prompt) {
   if (music) {
     patch.musicChoice = music[0];
     understood.push("Music changed");
+  }
+  const opening = OPENING_HINTS.find(([, words]) =>
+    words.some((w) => lower.includes(w)),
+  );
+  if (opening) {
+    patch.opening = opening[0];
+    understood.push(`Opening style changed to ${opening[0]}`);
+  }
+  const layout = LAYOUT_HINTS.find(([, words]) =>
+    words.some((w) => lower.includes(w)),
+  );
+  if (layout) {
+    patch.layout = layout[0];
+    understood.push(`Card layout changed to ${layout[0]}`);
   }
   const font = FONT_HINTS.find(([, words]) =>
     words.some((w) => lower.includes(w)),

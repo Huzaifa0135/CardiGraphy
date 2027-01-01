@@ -24,6 +24,10 @@ export interface Palette {
   accent: string;
   /** Card paper */
   paper: string;
+  /** Rich dark paper: card text must be light for contrast. */
+  dark?: boolean;
+  /** Main readable text colour on the card paper. */
+  ink?: string;
 }
 
 export const PALETTES: Palette[] = [
@@ -67,6 +71,41 @@ export const PALETTES: Palette[] = [
     accent: "#b98a2f",
     paper: "#fbfaf2",
   },
+  {
+    name: "Emerald Royal",
+    deep: "#063d2e", mid: "#0a6b4f", soft: "#cfe6d8",
+    accent: "#d9b45b", paper: "#07382a", dark: true, ink: "#f4ecd9",
+  },
+  {
+    name: "Midnight Sapphire",
+    deep: "#0d1b3e", mid: "#1d3a7a", soft: "#d3ddf2",
+    accent: "#c9d4ea", paper: "#101f45", dark: true, ink: "#eef2fb",
+  },
+  {
+    name: "Royal Maroon",
+    deep: "#4a0e18", mid: "#7a1f2b", soft: "#f0d9d4",
+    accent: "#d9b45b", paper: "#500f1c", dark: true, ink: "#f7ead9",
+  },
+  {
+    name: "Plum Velvet",
+    deep: "#38122e", mid: "#5e2450", soft: "#ecd9e6",
+    accent: "#e3b7d4", paper: "#3d1533", dark: true, ink: "#f6e9f1",
+  },
+  {
+    name: "Teal Jewel",
+    deep: "#04333a", mid: "#0b5e66", soft: "#cfe8e6",
+    accent: "#e8c97a", paper: "#053a40", dark: true, ink: "#e9f4ec",
+  },
+  {
+    name: "Charcoal Rose Gold",
+    deep: "#232022", mid: "#453a3e", soft: "#e8dcd9",
+    accent: "#e0a899", paper: "#282224", dark: true, ink: "#f5e9e4",
+  },
+  {
+    name: "Sunset Terracotta",
+    deep: "#6e2410", mid: "#b44a22", soft: "#f6ddc8",
+    accent: "#f2c063", paper: "#7a2c14", dark: true, ink: "#fdf0dd",
+  },
 ];
 
 export const FONTS = [
@@ -86,6 +125,34 @@ export const SCENES = [
   "Petals & light",
 ] as const;
 
+/** Opening styles the guest sees; user-selectable in Studio/chat. */
+export const OPENINGS = [
+  { id: "classic-envelope", name: "Classic Envelope", note: "Sealed envelope, flap lifts, card slides out" },
+  { id: "royal-doors", name: "Royal Doors", note: "Ornate double doors swing open" },
+  { id: "arch-reveal", name: "Arch Reveal", note: "Arch curtains part to reveal the card" },
+  { id: "lantern-glow", name: "Lantern Glow", note: "Warm lantern light blooms open" },
+  { id: "balloon-rise", name: "Balloon Rise", note: "Balloons lift the card up" },
+  { id: "rose-unfold", name: "Rose Unfold", note: "Rose petals unfold around the card" },
+] as const;
+export type OpeningId = (typeof OPENINGS)[number]["id"];
+
+/** Overall card layouts; user-selectable in Studio/chat. */
+export const LAYOUTS = [
+  { id: "arch", name: "Arch", note: "Classic arched invitation" },
+  { id: "royal-frame", name: "Royal Frame", note: "Ornate rectangular frame" },
+  { id: "minimal-modern", name: "Minimal Modern", note: "Clean left-aligned modern card" },
+  { id: "photo-hero", name: "Photo Hero", note: "Big hero band on top" },
+  { id: "split", name: "Split Panel", note: "Two-panel colour split" },
+] as const;
+export type LayoutId = (typeof LAYOUTS)[number]["id"];
+
+export function normalizeOpening(value: string | undefined): OpeningId {
+  return (OPENINGS.find((o) => o.id === value)?.id ?? "classic-envelope") as OpeningId;
+}
+export function normalizeLayout(value: string | undefined): LayoutId {
+  return (LAYOUTS.find((l) => l.id === value)?.id ?? "arch") as LayoutId;
+}
+
 export interface CardTemplate {
   id: string;
   name: string;
@@ -93,6 +160,8 @@ export interface CardTemplate {
   note: string;
   scene: (typeof SCENES)[number];
   palette: Palette;
+  opening?: OpeningId;
+  layout?: LayoutId;
   defaults: {
     title: string;
     subtitle: string;
@@ -124,6 +193,8 @@ export const TEMPLATES: CardTemplate[] = [
     note: "Deep navy and gold arch with a light sweep opening.",
     scene: "Petals & light",
     palette: PALETTES[2],
+    opening: "royal-doors",
+    layout: "royal-frame",
     defaults: {
       title: "Fatima & Usman",
       subtitle: "Nikkah ceremony",
@@ -139,6 +210,8 @@ export const TEMPLATES: CardTemplate[] = [
     note: "Balloons lift the card open with a happy tune.",
     scene: "Balloon rise",
     palette: PALETTES[1],
+    opening: "balloon-rise",
+    layout: "minimal-modern",
     defaults: {
       title: "Zainab turns 10!",
       subtitle: "Birthday celebration",
@@ -153,6 +226,8 @@ export const TEMPLATES: CardTemplate[] = [
     note: "Lantern glow opening with Urdu and English wording.",
     scene: "Golden lanterns",
     palette: PALETTES[0],
+    opening: "lantern-glow",
+    layout: "arch",
     defaults: {
       title: "Eid Mubarak",
       subtitle: "With love from our family",
@@ -168,6 +243,8 @@ export const TEMPLATES: CardTemplate[] = [
     note: "A folded letter that unfolds like real paper.",
     scene: "Rose letter",
     palette: PALETTES[1],
+    opening: "rose-unfold",
+    layout: "split",
     defaults: {
       title: "Thank You",
       subtitle: "For being there",
@@ -183,6 +260,8 @@ export const TEMPLATES: CardTemplate[] = [
     note: "Your logo, QR opening the card link, clean motion.",
     scene: "Monogram seal",
     palette: PALETTES[4],
+    opening: "arch-reveal",
+    layout: "minimal-modern",
     defaults: {
       title: "Your Business Name",
       subtitle: "Quality you can trust",
@@ -197,6 +276,8 @@ export const TEMPLATES: CardTemplate[] = [
     note: "Colourful garden scene for Mehndi and Dholki nights.",
     scene: "Mehndi garden",
     palette: PALETTES[3],
+    opening: "arch-reveal",
+    layout: "photo-hero",
     defaults: {
       title: "Mehndi of Ayesha",
       subtitle: "Dholki & Mehndi night",
@@ -211,6 +292,8 @@ export const TEMPLATES: CardTemplate[] = [
     note: "Calm teal arch, pearl light, elegant serif wording.",
     scene: "Botanical arch",
     palette: PALETTES[4],
+    opening: "royal-doors",
+    layout: "royal-frame",
     defaults: {
       title: "Hira & Ahmed",
       subtitle: "Walima reception",
@@ -282,6 +365,8 @@ export interface CardDraft {
   /** one function per line: Name | date | time | venue (Day 3) */
   events: string;
   scene: string;
+  opening: OpeningId;
+  layout: LayoutId;
   font: string;
   paletteName: string;
   accent: string;
@@ -311,6 +396,8 @@ export function draftFromTemplate(template: CardTemplate): CardDraft {
     story: "",
     events: "",
     scene: template.scene,
+    opening: template.opening ?? "classic-envelope",
+    layout: template.layout ?? "arch",
     font: FONTS[0].value,
     paletteName: template.palette.name,
     accent: template.palette.accent,
