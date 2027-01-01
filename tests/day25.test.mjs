@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-const v16 = css.slice(css.indexOf("OPENING V16"));
+const v16 = css.slice(css.indexOf("OPENING V16"), css.indexOf("OPENING V17"));
 test("v16 parent seal opacity 1 overrides legacy is-open opacity 0", () => {
   assert.ok(css.indexOf("OPENING V16") > css.indexOf(".envelope.is-open .wax-seal {\n  opacity: 0;"));
   assert.ok(v16.includes(".envelope.is-open .wax-seal{opacity:1;visibility:visible;"));
