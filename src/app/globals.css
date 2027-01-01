@@ -1844,3 +1844,53 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
 .lite-mode .envelope.is-open .envelope-flap{animation:none;z-index:0;
   transform:perspective(1150px) rotateX(-162deg)}
 .lite-mode .envelope.is-open .flap-back,.lite-mode .envelope.is-open .mouth-liner{transition:none}
+
+/* =====================================================================
+   OPENING V7 (root-cause fixes)
+   1) Inverted liner: .flap-face clip polygon(0 0,100% 0,50% 100%)
+      applied to BOTH faces, but .flap-back{transform:rotateX(180deg)}
+      rotates about its centre, mapping (x,y)->(x,100%-y). So the back
+      face's rendered triangle was base-at-bottom / tip-at-top-centre:
+      the point-down wide-top floating triangle. Fix: give the back
+      face the pre-inverted clip polygon(0 100%,100% 100%,50% 0);
+      after rotateX(180) it maps to (0,0),(100%,0),(50%,100%) — base
+      on the hinge/top edge, tip down when closed, tip UP when the
+      parent flap stands open at -162deg. Front face unchanged.
+   2) Gold band while closed: .mouth-liner (gold, height 35%) inside
+      .env-interior showed through the side gaps beside the flap
+      triangle; its bottom edge at seal height read as a horizontal
+      gold band. Fix: interior + liner/walls/shadow fully hidden
+      while closed, revealed only as the flap lifts (from ~0.9s);
+      the envelope body itself is clean sage paper underneath.
+   ===================================================================== */
+.envelope{
+  background:linear-gradient(165deg,#8ba176,var(--sage) 48%,var(--sage-deep));
+  border-radius:12px;
+}
+.flap-back{clip-path:polygon(0 100%,100% 100%,50% 0)}
+.env-interior,.mouth-liner,.mouth-wall,.mouth-shadow{
+  opacity:0;visibility:hidden;
+  transition:opacity .35s ease,visibility 0s linear .35s;
+}
+.envelope.is-open .env-interior{
+  opacity:1;visibility:visible;
+  transition:opacity .35s ease .9s,visibility 0s linear .9s;
+}
+.envelope.is-open .mouth-liner{
+  opacity:.92;visibility:visible;
+  transition:opacity .35s ease .95s,visibility 0s linear .95s;
+}
+.envelope.is-open .mouth-wall{
+  opacity:.75;visibility:visible;
+  transition:opacity .35s ease .95s,visibility 0s linear .95s;
+}
+.envelope.is-open .mouth-shadow{
+  opacity:1;visibility:visible;
+  transition:opacity .35s ease .95s,visibility 0s linear .95s;
+}
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open .env-interior,.envelope.is-open .mouth-liner,
+  .envelope.is-open .mouth-wall,.envelope.is-open .mouth-shadow{transition:none}
+}
+.lite-mode .envelope.is-open .env-interior,.lite-mode .envelope.is-open .mouth-liner,
+.lite-mode .envelope.is-open .mouth-wall,.lite-mode .envelope.is-open .mouth-shadow{transition:none}

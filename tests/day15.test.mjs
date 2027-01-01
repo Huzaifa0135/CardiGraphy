@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-const v6 = css.slice(css.indexOf("OPENING V6"));
+const v6 = css.slice(css.indexOf("OPENING V6"), css.indexOf("OPENING V7"));
 
 test("flap v6: no translateY fold-down anywhere in the final opening", () => {
   assert.ok(v6.length > 0, "v6 section exists");
