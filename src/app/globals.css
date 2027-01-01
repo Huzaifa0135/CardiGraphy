@@ -2670,3 +2670,46 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
   .envelope.is-open .seal-crack-line{animation:none;opacity:0;visibility:hidden}}
 .lite-mode .envelope.is-open .seal-half-l,.lite-mode .envelope.is-open .seal-half-r,
 .lite-mode .envelope.is-open .seal-crack-line{animation:none;opacity:0;visibility:hidden}
+
+/* =====================================================================
+   OPENING V18 (seal halves exit solid — no ghost dissolve anywhere)
+   V17 mid-peel passed, but the final fade ghosted over the rising
+   cover (~3.19s). V18 removes fading entirely: halves stay opacity:1
+   for the whole exit. After ride/drop they arc out past the card
+   edges (+-34cqw, card half-width is 29cqw) and fall with gravity
+   along the pocket, disappearing only behind the pocket bottom edge:
+   .wax-seal is clipped at the receded pocket bottom
+   (67.9cqw + 46px from envelope top; seal centre 26.25cqw), so the
+   solid pieces are cut by that edge like slipping behind the pocket.
+   visibility:hidden applies only at 100%, already below the clip.
+   ===================================================================== */
+.wax-seal{clip-path:inset(-140px -60cqw calc(-41.65cqw - 9px) -60cqw)}
+.envelope.is-open .seal-half-l{animation:seal-l-v18 3.4s cubic-bezier(.3,.7,.4,1) .55s both}
+.envelope.is-open .seal-half-r{animation:seal-r-v18 3.4s cubic-bezier(.3,.7,.4,1) .55s both}
+@keyframes seal-l-v18{0%{opacity:0;visibility:visible;transform:translate(0,0) rotate(0)}
+  3%{opacity:1;visibility:visible;transform:translate(0,0) rotate(0)}
+  20%{opacity:1;transform:translate(-8px,5px) rotate(-8deg)}
+  38%{opacity:1;transform:translate(-8px,5px) rotate(-8deg)}
+  53%{opacity:1;transform:translate(-11px,16px) rotate(-13deg)}
+  68%{opacity:1;transform:translate(-16px,44px) rotate(-20deg);
+    animation-timing-function:cubic-bezier(.4,.1,.6,1)}
+  80%{opacity:1;transform:translate(-34cqw,72px) rotate(-38deg);
+    animation-timing-function:cubic-bezier(.55,0,.85,.4)}
+  92%{opacity:1;visibility:visible;transform:translate(-36cqw,calc(30cqw + 60px)) rotate(-64deg)}
+  99%{opacity:1;visibility:visible;transform:translate(-37cqw,calc(46cqw + 95px)) rotate(-82deg)}
+  100%{opacity:1;visibility:hidden;transform:translate(-37cqw,calc(46cqw + 95px)) rotate(-82deg)}}
+@keyframes seal-r-v18{0%{opacity:0;visibility:visible;transform:translate(0,0) rotate(0)}
+  3%{opacity:1;visibility:visible;transform:translate(0,0) rotate(0)}
+  20%{opacity:1;transform:translate(8px,-6px) rotate(8deg)}
+  38%{opacity:1;transform:translate(8px,-6px) rotate(8deg)}
+  53%{opacity:1;transform:translate(12px,-30px) rotate(14deg) scale(.97)}
+  68%{opacity:1;transform:translate(17px,-64px) rotate(21deg) scale(.92);
+    animation-timing-function:cubic-bezier(.4,.1,.6,1)}
+  80%{opacity:1;transform:translate(34cqw,-44px) rotate(40deg) scale(.9);
+    animation-timing-function:cubic-bezier(.55,0,.85,.4)}
+  92%{opacity:1;visibility:visible;transform:translate(36cqw,calc(30cqw + 60px)) rotate(68deg) scale(.9)}
+  99%{opacity:1;visibility:visible;transform:translate(37cqw,calc(46cqw + 95px)) rotate(86deg) scale(.9)}
+  100%{opacity:1;visibility:hidden;transform:translate(37cqw,calc(46cqw + 95px)) rotate(86deg) scale(.9)}}
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open .seal-half-l,.envelope.is-open .seal-half-r{animation:none;opacity:0;visibility:hidden}}
+.lite-mode .envelope.is-open .seal-half-l,.lite-mode .envelope.is-open .seal-half-r{animation:none;opacity:0;visibility:hidden}
