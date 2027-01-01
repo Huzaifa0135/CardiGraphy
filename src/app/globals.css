@@ -1559,3 +1559,158 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
 .lite-mode .envelope.is-open .envelope-flap{transition:none}
 .lite-mode .envelope.is-open .wax-seal{animation:none;opacity:0}
 .lite-mode .seal-shard{display:none}
+
+/* =====================================================================
+   OPENING V4 (visual-inspection fix) — strictly sequenced beats:
+   0.00-0.50 seal cracks/splits ONLY (flap+card still, scale <=1.03)
+   0.55-1.45 flap hinges open, tip ends UP/BACK behind top edge
+   1.45-1.65 pause | 1.65-3.00 card rises clipped, settles centre.
+   Constant stage reserve (no zoom/layout shift, no headline/controls
+   overlap). Envelope never recedes, so flap base stays hinged.
+   ===================================================================== */
+.envelope-stage,.envelope-stage:has(.envelope.is-open){
+  padding-block:clamp(7rem,32vw,10rem) clamp(4.2rem,13vw,5.4rem);
+  transition:none;
+}
+.envelope{border-radius:12px}
+.envelope:focus,.envelope:focus-visible{outline:none}
+.envelope:focus-visible .wax-seal{
+  box-shadow:0 0 0 3px var(--ivory),0 0 0 6px var(--gold-deep),0 6px 14px rgba(38,44,28,.45);
+}
+.envelope.is-open:focus-visible .arch-card{
+  box-shadow:0 0 0 3px rgba(185,138,47,.85),0 24px 44px -16px rgba(47,51,36,.5),
+    inset 0 0 0 1px rgba(185,138,47,.55),inset 0 0 0 7px rgba(251,247,236,.85);
+}
+
+/* Interior: sage paper at corners (no black notches), dark mouth centre. */
+.env-interior{
+  background:
+    radial-gradient(56% 30% at 50% 9%,rgba(10,14,8,.9),rgba(24,30,18,.55) 52%,transparent 76%),
+    linear-gradient(90deg,rgba(255,255,255,.08),transparent 16%,transparent 84%,rgba(34,40,24,.18)),
+    linear-gradient(165deg,#8ba176,var(--sage) 48%,var(--sage-deep));
+  transition:none;
+}
+.envelope.is-open .env-interior,.envelope.is-open .env-pocket{transform:none}
+.mouth-liner{left:7%;right:7%;height:35%}
+.mouth-wall{width:5%;bottom:30%;opacity:.75}
+.mouth-shadow{top:25%}
+.envelope.is-open .mouth-shadow{animation:mouth-contact 1.35s ease 1.65s both}
+@keyframes mouth-contact{
+  0%{opacity:.35;transform:scaleX(.8)}45%{opacity:.95;transform:scaleX(1.12)}
+  100%{opacity:.55;transform:scaleX(.92)}
+}
+.env-pocket{
+  clip-path:polygon(0 0,50% 34%,100% 0,100% 100%,0 100%);
+  transition:none;
+}
+
+/* Flap: shallower V, hinge on top edge, tip up/back resting behind. */
+.envelope-flap{
+  height:39%;z-index:6;transform-origin:50% 0;
+  transform:perspective(1150px) rotateX(0deg);
+  transition:none;
+}
+.envelope.is-open .envelope-flap{
+  animation:flap-v4 .9s cubic-bezier(.42,.04,.16,1) .55s both;
+}
+@keyframes flap-v4{
+  0%{z-index:6;transform:perspective(1150px) rotateX(0deg)}
+  38%{z-index:6;transform:perspective(1150px) rotateX(68deg)}
+  55%{z-index:0;transform:perspective(1150px) rotateX(112deg)}
+  78%{z-index:0;transform:perspective(1150px) rotateX(158deg)}
+  100%{z-index:0;transform:perspective(1150px) rotateX(188deg)}
+}
+.seal-remnant{bottom:6%}
+
+/* Seal: split in place at original scale, small separation, fall/fade. */
+.wax-seal{top:37.5%}
+.envelope.is-open .wax-seal{animation:seal-v4 .5s ease both}
+@keyframes seal-v4{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  35%{opacity:1;transform:translate(-50%,-50%) scale(1.03)}
+  70%{opacity:1;transform:translate(-50%,-48%) scale(1.01)}
+  100%{opacity:0;transform:translate(-50%,-40%) scale(1.02)}
+}
+.envelope.is-open .seal-crack-line{animation:crack-draw .28s ease .05s both}
+.envelope.is-open .seal-half-l{animation:seal-split-l-v4 .5s cubic-bezier(.3,.7,.4,1) both}
+.envelope.is-open .seal-half-r{animation:seal-split-r-v4 .5s cubic-bezier(.3,.7,.4,1) both}
+@keyframes seal-split-l-v4{
+  0%{transform:translate(0,0) rotate(0) scale(1)}
+  40%{transform:translate(-4px,1px) rotate(-4deg) scale(1.02)}
+  100%{transform:translate(-9px,12px) rotate(-10deg) scale(1.01);opacity:.95}
+}
+@keyframes seal-split-r-v4{
+  0%{transform:translate(0,0) rotate(0) scale(1)}
+  40%{transform:translate(4px,1px) rotate(4deg) scale(1.02)}
+  100%{transform:translate(9px,13px) rotate(10deg) scale(1.01);opacity:.95}
+}
+.seal-shard{width:10px;height:8px}
+.envelope.is-open .seal-shard{animation:shard-fall .45s cubic-bezier(.5,0,.8,.6) .22s both}
+.envelope.is-open .shard-2{animation-delay:.27s}
+.envelope.is-open .shard-3{animation-delay:.32s}
+.envelope.is-open .shard-4{animation-delay:.37s}
+
+/* Card window: clips card to envelope rect until it rises clear.
+   Wrapper is larger than envelope; initial clip == envelope bounds,
+   top clip opens during rise, bottom clip opens only at settle. */
+.card-window{
+  position:absolute;left:0;right:0;top:-45%;bottom:-18%;z-index:2;
+  clip-path:inset(27.6% 0 11% 0 round 12px);
+  pointer-events:none;
+}
+.envelope.is-open .card-window{animation:card-window-v4 1.35s ease 1.65s both}
+@keyframes card-window-v4{
+  0%{z-index:2;clip-path:inset(27.6% 0 11% 0 round 12px)}
+  45%{z-index:2;clip-path:inset(4% 0 11% 0 round 12px)}
+  72%{z-index:2;clip-path:inset(0 0 8% 0 round 12px)}
+  82%{z-index:6;clip-path:inset(0 0 3% 0 round 12px)}
+  100%{z-index:6;clip-path:inset(0 0 0 0 round 12px)}
+}
+.arch-card{
+  top:58.3%;width:min(58cqw,324px);opacity:0;pointer-events:auto;
+  transform:translate(-50%,-36%) scale(.8) rotateX(5deg);
+}
+.envelope.is-open .arch-card{animation:card-emerge-v4 1.35s cubic-bezier(.3,.68,.28,1) 1.65s both}
+@keyframes card-emerge-v4{
+  0%{opacity:0;transform:perspective(1250px) translate(-50%,-36%) scale(.8) rotateX(5deg) rotateZ(0)}
+  10%{opacity:1;transform:perspective(1250px) translate(-50.4%,-39%) scale(.82) rotateX(4deg) rotateZ(-.8deg) skewX(.5deg)}
+  28%{transform:perspective(1250px) translate(-49.7%,-52%) scale(.9) rotateX(3deg) rotateZ(.6deg) skewX(-.4deg)}
+  48%{transform:perspective(1250px) translate(-50.3%,-66%) scale(.97) rotateX(1deg) rotateZ(-.5deg)}
+  68%{transform:perspective(1250px) translate(-50%,-72%) scale(1) rotateX(-1deg) rotateZ(.3deg)}
+  84%{transform:perspective(1250px) translate(-50%,-56%) scale(1.01) rotateZ(-.15deg)
+      rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg))}
+  100%{opacity:1;transform:perspective(1250px) translate(-50%,-50%) scale(1) rotateZ(0)
+      rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg))}
+}
+.envelope.is-open .arch-card::before{
+  animation:glint-clipped .65s ease 2.8s 1 both;
+  background:linear-gradient(112deg,transparent 40%,rgba(255,244,205,.32) 50%,transparent 60%);
+}
+.arch-card::after{opacity:.06}
+.arch-content,.arch-content p{text-shadow:none}
+.arch-content h1,.arch-content h2{text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.botanical-arch .leaf:nth-child(odd),.botanical-arch .leaf:nth-child(even){
+  filter:drop-shadow(0 2px 2px rgba(47,51,36,.3));opacity:.95;
+}
+
+/* Other openings: no envelope clipping, overlay above presenting card. */
+.envelope:not(.opening-classic-envelope) .card-window{
+  top:0;bottom:0;clip-path:none;z-index:6;animation:none;
+}
+.envelope:not(.opening-classic-envelope) .arch-card{
+  top:50%;width:min(58cqw,324px);transform:translate(-50%,-50%) scale(.93);
+}
+.opening-overlay{z-index:7}
+
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open .envelope-flap{animation:none;transform:perspective(1150px) rotateX(188deg);z-index:0}
+  .envelope.is-open .card-window{animation:none;clip-path:none;z-index:6}
+  .envelope.is-open .arch-card{animation:none;opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .envelope.is-open .wax-seal,.envelope.is-open .seal-half-l,.envelope.is-open .seal-half-r,
+  .envelope.is-open .mouth-shadow{animation:none}
+  .envelope.is-open .wax-seal{opacity:0}
+}
+.lite-mode .envelope.is-open .envelope-flap{animation:none;transform:perspective(1150px) rotateX(188deg);z-index:0}
+.lite-mode .envelope.is-open .card-window{animation:none;clip-path:none;z-index:6}
+.lite-mode .envelope.is-open .arch-card{animation:none;opacity:1;transform:translate(-50%,-50%) scale(1)}
+.lite-mode .envelope.is-open .wax-seal{animation:none;opacity:0}

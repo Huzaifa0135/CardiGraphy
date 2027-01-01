@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const PETALS = [
-  { left: "14%", delay: "2.15s" },
-  { left: "28%", delay: "2.45s" },
-  { left: "42%", delay: "2.25s" },
-  { left: "58%", delay: "2.6s" },
-  { left: "72%", delay: "2.35s" },
-  { left: "86%", delay: "2.75s" },
+  { left: "14%", delay: "2.55s" },
+  { left: "28%", delay: "2.85s" },
+  { left: "42%", delay: "2.65s" },
+  { left: "58%", delay: "3.0s" },
+  { left: "72%", delay: "3.15s" },
+  { left: "86%", delay: "3.15s" },
 ];
 
 const LEAVES = [
@@ -78,6 +78,7 @@ function useSoftMusic() {
 
 export default function EnvelopeHero() {
   const [open, setOpen] = useState(false);
+  const [runId, setRunId] = useState(0);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const dragging = useRef<{ px: number; py: number } | null>(null);
   const tiltRaf = useRef<number | null>(null);
@@ -101,6 +102,7 @@ export default function EnvelopeHero() {
     if (replayTimer.current !== null) window.clearTimeout(replayTimer.current);
     setOpen(false);
     setTilt({ x: 0, y: 0 });
+    setRunId((n) => n + 1); // remount: every opening element resets cleanly, no ghost flap
     replayTimer.current = window.setTimeout(() => {
       replayTimer.current = null;
       setOpen(true);
@@ -111,6 +113,7 @@ export default function EnvelopeHero() {
   return (
     <div className="envelope-stage">
       <div
+        key={runId}
         role="button"
         tabIndex={0}
         aria-expanded={open}
@@ -146,6 +149,7 @@ export default function EnvelopeHero() {
 
         <div className="env-interior" aria-hidden="true"><span className="mouth-liner" /><span className="mouth-wall mouth-wall-l" /><span className="mouth-wall mouth-wall-r" /><span className="mouth-shadow" /></div>
 
+        <div className="card-window">
         <div
           className="arch-card layout-arch"
           style={{
@@ -218,6 +222,7 @@ export default function EnvelopeHero() {
               Rosewood Gardens, Lahore
             </p>
           </div>
+        </div>
         </div>
 
         <div className="wax-seal" aria-hidden="true">
