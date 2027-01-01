@@ -2601,3 +2601,33 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
 .lite-mode .envelope.is-open .seal-half-l,.lite-mode .envelope.is-open .seal-half-r,
 .lite-mode .envelope.is-open .seal-crack-line,.lite-mode .envelope.is-open .seal-shard{animation:none}
 .lite-mode .envelope.is-open .wax-seal{background:transparent;box-shadow:none;opacity:0}
+
+/* =====================================================================
+   OPENING V16 (seal vanishing fix)
+   Root cause: legacy `.envelope.is-open .wax-seal{opacity:0}` (v1)
+   was never overridden — v14/v15 seal-base keyframes set transform/
+   background but NOT opacity, and transition:none made it instant.
+   Parent opacity 0 hid base disc AND seal-half children at tap.
+   Fix: parent opacity:1 throughout; base strains 0-.55s, crack
+   draws, halves separate+hold .55-1.85s, flap peel after (v15).
+   ===================================================================== */
+.envelope.is-open .wax-seal{opacity:1;visibility:visible;
+  animation:seal-base-v16 .5s ease .05s both}
+@keyframes seal-base-v16{
+  0%{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1) rotate(0);
+    background:radial-gradient(circle at 34% 26%,rgba(255,246,214,.95),transparent 42%),radial-gradient(circle at 52% 56%,var(--gold-light),var(--gold) 58%,var(--gold-deep) 94%);
+    box-shadow:0 10px 20px rgba(47,51,36,.45),0 3px 6px rgba(47,51,36,.35),inset 0 2px 4px rgba(255,248,220,.8),inset 0 -7px 11px rgba(90,62,8,.6)}
+  55%{opacity:1;visibility:visible;transform:translate(-50%,-51%) scale(1.03) rotate(-1.2deg);
+    background:radial-gradient(circle at 34% 26%,rgba(255,246,214,.95),transparent 42%),radial-gradient(circle at 52% 56%,var(--gold-light),var(--gold) 58%,var(--gold-deep) 94%);
+    box-shadow:0 10px 20px rgba(47,51,36,.45),0 3px 6px rgba(47,51,36,.35),inset 0 2px 4px rgba(255,248,220,.8),inset 0 -7px 11px rgba(90,62,8,.6)}
+  82%{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1.015) rotate(.6deg);
+    background:radial-gradient(circle at 34% 26%,rgba(255,246,214,.95),transparent 42%),radial-gradient(circle at 52% 56%,var(--gold-light),var(--gold) 58%,var(--gold-deep) 94%);
+    box-shadow:0 10px 20px rgba(47,51,36,.45),0 3px 6px rgba(47,51,36,.35),inset 0 2px 4px rgba(255,248,220,.8),inset 0 -7px 11px rgba(90,62,8,.6)}
+  100%{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1) rotate(0);
+    background:transparent;box-shadow:none}}
+.envelope.is-open .seal-half-l{animation:seal-l-v15 1.85s cubic-bezier(.3,.7,.4,1) .55s both}
+.envelope.is-open .seal-half-r{animation:seal-r-v15 1.85s cubic-bezier(.3,.7,.4,1) .55s both}
+.envelope.is-open .seal-crack-line{animation:crack-draw-v15 .37s ease .18s both}
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open .wax-seal{animation:none;background:transparent;box-shadow:none;opacity:0}}
+.lite-mode .envelope.is-open .wax-seal{animation:none;background:transparent;box-shadow:none;opacity:0}
