@@ -112,3 +112,5 @@ only. Urdu/English mode with RTL, lite mode for slow phones, and
 reduced-motion support are built in.
 
 <!-- deploy -->
+
+<!-- deploy v7 -->
