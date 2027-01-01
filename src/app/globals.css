@@ -2631,3 +2631,42 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
 @media (prefers-reduced-motion:reduce){
   .envelope.is-open .wax-seal{animation:none;background:transparent;box-shadow:none;opacity:0}}
 .lite-mode .envelope.is-open .wax-seal{animation:none;background:transparent;box-shadow:none;opacity:0}
+
+/* =====================================================================
+   OPENING V17 (seal halves ride/drop solid — no mid-peel dissolve)
+   V16 sequence passed, but halves faded 2.18-2.4s while flap peel
+   runs 1.85-3.2s, dissolving in place. V17: halves stay opacity:1
+   through the whole peel — right half rides up/back with flap tip,
+   left half slides/drops down the pocket — fade only in final ~.25s
+   after movement (ends 3.45s, after flap settles 3.2s).
+   ===================================================================== */
+.envelope.is-open .seal-half-l{animation:seal-l-v17 2.9s cubic-bezier(.3,.7,.4,1) .55s both}
+.envelope.is-open .seal-half-r{animation:seal-r-v17 2.9s cubic-bezier(.3,.7,.4,1) .55s both}
+@keyframes seal-l-v17{0%{opacity:0;visibility:visible;transform:translate(0,0) rotate(0)}
+  3%{opacity:1;visibility:visible;transform:translate(0,0) rotate(0)}
+  24%{opacity:1;transform:translate(-8px,5px) rotate(-8deg)}
+  45%{opacity:1;transform:translate(-8px,5px) rotate(-8deg)}
+  62%{opacity:1;transform:translate(-11px,16px) rotate(-13deg)}
+  80%{opacity:1;transform:translate(-16px,44px) rotate(-20deg)}
+  92%{opacity:1;visibility:visible;transform:translate(-19px,70px) rotate(-26deg)}
+  100%{opacity:0;visibility:hidden;transform:translate(-20px,88px) rotate(-30deg)}}
+@keyframes seal-r-v17{0%{opacity:0;visibility:visible;transform:translate(0,0) rotate(0)}
+  3%{opacity:1;visibility:visible;transform:translate(0,0) rotate(0)}
+  24%{opacity:1;transform:translate(8px,-6px) rotate(8deg)}
+  45%{opacity:1;transform:translate(8px,-6px) rotate(8deg)}
+  62%{opacity:1;transform:translate(12px,-30px) rotate(14deg) scale(.97)}
+  80%{opacity:1;transform:translate(17px,-64px) rotate(21deg) scale(.92)}
+  92%{opacity:1;visibility:visible;transform:translate(20px,-92px) rotate(27deg) scale(.87)}
+  100%{opacity:0;visibility:hidden;transform:translate(22px,-108px) rotate(31deg) scale(.84)}}
+/* Crack line leaves with the split instead of floating after halves move */
+.envelope.is-open .seal-crack-line{animation:crack-draw-v17 .95s ease .18s both}
+@keyframes crack-draw-v17{
+  0%{opacity:0;transform:translateX(-50%) rotate(4deg) scaleY(0)}
+  38%{opacity:1;transform:translateX(-50%) rotate(4deg) scaleY(1)}
+  72%{opacity:1;transform:translateX(-50%) rotate(4deg) scaleY(1)}
+  100%{opacity:0;transform:translateX(-50%) rotate(4deg) scaleY(1)}}
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open .seal-half-l,.envelope.is-open .seal-half-r,
+  .envelope.is-open .seal-crack-line{animation:none;opacity:0;visibility:hidden}}
+.lite-mode .envelope.is-open .seal-half-l,.lite-mode .envelope.is-open .seal-half-r,
+.lite-mode .envelope.is-open .seal-crack-line{animation:none;opacity:0;visibility:hidden}
