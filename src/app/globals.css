@@ -1911,3 +1911,181 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
    so open mouth/liner/flap/card are unaffected.
    ===================================================================== */
 .envelope-flap{box-shadow:none}
+
+/* =====================================================================
+   OPENING V9 (detailed real-card opening, ~4.4s, click anywhere)
+   0.00-0.60 envelope lifts toward viewer (picked-up tilt, shadow
+   deepens), hint fades, seal strains then cracks with shards
+   0.70-1.95 flap peels slowly on top hinge with paper flex, liner
+   revealed gradually, flap shadow sweeps mouth, settles standing
+   behind with small bounce (tip up, corners planted, v6/v7 geometry)
+   1.95-2.25 dark mouth, card top edge peeks, pause
+   2.25-3.35 card slides out with friction/wobble/flex, contact
+   shadow in mouth, envelope lowers/recedes, card comes forward;
+   petals only after card clears
+   3.40-4.40 CARD COVER swings open on left spine (rotateY, page
+   shadow + spine shading, overshoot/settle) revealing inside
+   message, ends centre fully readable, cover edge-on behind spine
+   GPU transform/opacity only. Lite/reduced: short fade, no cover.
+   ===================================================================== */
+/* 1) Picked-up lift + recede (whole envelope incl. card) */
+.envelope.is-open{animation:env-lift-v9 4.4s cubic-bezier(.3,.7,.3,1) both}
+@keyframes env-lift-v9{
+  0%{transform:perspective(1400px) translateY(0) scale(1) rotateX(0)}
+  12%{transform:perspective(1400px) translateY(-10px) scale(1.018) rotateX(2.2deg) rotateZ(-.35deg)}
+  30%{transform:perspective(1400px) translateY(-7px) scale(1.012) rotateX(1.4deg) rotateZ(.2deg)}
+  62%{transform:perspective(1400px) translateY(2px) scale(1.004) rotateX(.4deg)}
+  82%{transform:perspective(1400px) translateY(9px) scale(.992) rotateX(0)}
+  100%{transform:perspective(1400px) translateY(7px) scale(.994) rotateX(0)}
+}
+.envelope.is-open::before{animation:env-shadow-v9 4.4s ease both}
+@keyframes env-shadow-v9{
+  0%{opacity:.55;transform:translateY(0) scaleX(1)}
+  14%{opacity:.9;transform:translateY(16px) scaleX(.94)}
+  70%{opacity:.7;transform:translateY(24px) scaleX(.92)}
+  100%{opacity:.62;transform:translateY(26px) scaleX(.92)}
+}
+/* Seal strains, then cracks (delayed into lift) */
+.envelope.is-open .wax-seal{animation:seal-v9 .75s ease .08s both}
+@keyframes seal-v9{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+  38%{opacity:1;transform:translate(-50%,-51%) scale(1.035) rotate(-1.2deg)}
+  55%{opacity:1;transform:translate(-50%,-50%) scale(1.02) rotate(.8deg)}
+  100%{opacity:0;transform:translate(-50%,-42%) scale(1.02)}
+}
+.envelope.is-open .seal-crack-line{animation:crack-draw-v6 .4s ease .32s both}
+.envelope.is-open .seal-half-l{animation:seal-split-l-v4 .55s cubic-bezier(.3,.7,.4,1) .34s both}
+.envelope.is-open .seal-half-r{animation:seal-split-r-v4 .55s cubic-bezier(.3,.7,.4,1) .34s both}
+.envelope.is-open .seal-shard{animation:shard-fall .55s cubic-bezier(.5,0,.8,.6) .48s both}
+.envelope.is-open .shard-2{animation-delay:.53s}
+.envelope.is-open .shard-3{animation-delay:.58s}
+.envelope.is-open .shard-4{animation-delay:.63s}
+/* 2) Flap peel with flex; liner gradual; shadow sweep in mouth */
+.envelope.is-open .envelope-flap{animation:flap-v9 1.25s cubic-bezier(.42,.04,.16,1) .7s both}
+@keyframes flap-v9{
+  0%{z-index:6;transform:perspective(1150px) rotateX(0) skewX(0)}
+  22%{z-index:6;transform:perspective(1150px) rotateX(-34deg) skewX(-1.6deg) scaleY(.985)}
+  46%{z-index:6;transform:perspective(1150px) rotateX(-78deg) skewX(1.2deg) scaleY(.99)}
+  58%{z-index:0;transform:perspective(1150px) rotateX(-112deg) skewX(-.6deg)}
+  80%{z-index:0;transform:perspective(1150px) rotateX(-166deg) skewX(.3deg)}
+  90%{z-index:0;transform:perspective(1150px) rotateX(-157deg)}
+  100%{z-index:0;transform:perspective(1150px) rotateX(-162deg) skewX(0)}
+}
+.envelope.is-open .flap-back{transition:opacity .5s ease 1.35s,visibility 0s linear 1.35s}
+.envelope.is-open .env-interior{transition:opacity .5s ease 1.45s,visibility 0s linear 1.45s}
+.envelope.is-open .mouth-liner,.envelope.is-open .mouth-wall{
+  transition:opacity .55s ease 1.55s,visibility 0s linear 1.55s}
+.envelope.is-open .mouth-shadow{
+  transition:opacity .4s ease 1.6s,visibility 0s linear 1.6s;
+  animation:mouth-contact 1.4s ease 2.25s both}
+/* 3+4) Peek, pause, friction slide-out, forward settle */
+.envelope.is-open .card-window{animation:card-window-v9 1.45s ease 2.0s both}
+@keyframes card-window-v9{
+  0%{z-index:2;clip-path:inset(27.6% 0 11.5% 0 round 12px)}
+  22%{z-index:2;clip-path:inset(16% 0 11.5% 0 round 12px)}
+  38%{z-index:2;clip-path:inset(14% 0 11.5% 0 round 12px)}
+  72%{z-index:2;clip-path:inset(0 0 8% 0 round 12px)}
+  88%{z-index:6;clip-path:inset(0 0 3% 0 round 12px)}
+  100%{z-index:6;clip-path:inset(0 0 0 0 round 12px)}
+}
+.envelope.is-open .arch-card{animation:card-emerge-v9 1.45s cubic-bezier(.3,.68,.28,1) 2.0s both}
+@keyframes card-emerge-v9{
+  0%{opacity:0;transform:perspective(1250px) translate(-50%,-36%) scale(.8) rotateX(5deg)}
+  8%{opacity:1;transform:perspective(1250px) translate(-50.3%,-43%) scale(.83) rotateX(4deg) rotateZ(-.7deg) skewX(.5deg)}
+  24%{opacity:1;transform:perspective(1250px) translate(-50%,-45%) scale(.84) rotateX(4deg) rotateZ(-.3deg)}
+  46%{transform:perspective(1250px) translate(-49.7%,-58%) scale(.92) rotateX(2.5deg) rotateZ(.6deg) skewX(-.4deg)}
+  66%{transform:perspective(1250px) translate(-50.3%,-70%) scale(.98) rotateX(0) rotateZ(-.45deg)}
+  82%{transform:perspective(1250px) translate(-50%,-57%) scale(1.02) rotateZ(.15deg)
+      rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg))}
+  100%{opacity:1;transform:perspective(1250px) translate(-50%,-50%) scale(1.03) rotateZ(0)
+      rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg))}
+}
+.envelope.is-open .arch-card::before{animation:glint-clipped .65s ease 4.35s 1 both}
+/* 5) Card cover: front swings open on left spine, inside revealed */
+.card-cover{
+  position:absolute;inset:0;z-index:20;pointer-events:none;
+  transform-origin:0 50%;transform-style:preserve-3d;
+  border-radius:inherit;
+}
+.cover-face{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:.7rem;text-align:center;
+  padding:12% 10%;border-radius:inherit;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.cover-front{
+  color:var(--ivory,#fbf7ec);
+  background:
+    radial-gradient(80% 52% at 50% 18%,rgba(217,180,91,.5),transparent 62%),
+    repeating-linear-gradient(93deg,rgba(255,255,255,.03) 0 1px,transparent 1px 4px),
+    linear-gradient(165deg,var(--palette-mid,#7d8f69),var(--palette-deep,#55663f) 72%);
+  box-shadow:inset 0 0 0 1px rgba(217,180,91,.75),
+    inset 0 0 0 7px rgba(251,247,236,.14),inset 0 0 0 8px rgba(217,180,91,.5),
+    inset 18px 0 28px -12px rgba(20,26,14,.65);
+}
+.cover-inside{
+  transform:rotateY(180deg);color:var(--palette-deep,#55663f);
+  background:
+    radial-gradient(circle,rgba(185,138,47,.28) 1px,transparent 1.5px) 0 0/15px 15px,
+    linear-gradient(200deg,#f6ecd2,#e9d9b4 70%,#dcc491);
+  box-shadow:inset -18px 0 28px -12px rgba(90,62,8,.5),
+    inset 0 0 0 1px rgba(185,138,47,.6);
+}
+.cover-monogram{
+  display:grid;place-items:center;width:4.4rem;height:4.4rem;border-radius:50%;
+  font-family:Georgia,serif;font-size:1.35rem;letter-spacing:.04em;color:#fff7dd;
+  background:radial-gradient(circle at 34% 28%,#e8c877,var(--gold,#b98a2f) 58%,var(--gold-deep,#8a6414));
+  box-shadow:0 8px 18px rgba(38,44,28,.45),inset 0 2px 4px rgba(255,248,220,.8),
+    inset 0 -7px 11px rgba(90,62,8,.55);
+}
+.cover-names{font-family:Georgia,serif;font-size:clamp(1.25rem,6cqw,1.7rem);line-height:1.2;
+  text-shadow:0 2px 8px rgba(20,26,14,.5);overflow-wrap:anywhere}
+.cover-rule{width:5.5rem;height:1px;background:linear-gradient(90deg,transparent,#e8c877,transparent)}
+.cover-note{font-family:Georgia,serif;font-style:italic;font-size:.92rem;opacity:.92}
+.cover-inside-note{font-family:Georgia,serif;font-style:italic;font-size:1.05rem}
+.cover-spine{
+  position:absolute;left:0;top:0;bottom:0;width:14px;z-index:2;
+  background:linear-gradient(90deg,rgba(20,26,14,.55),rgba(255,248,220,.28) 55%,transparent);
+  opacity:0;
+}
+.envelope.is-open .card-cover{animation:cover-open-v9 1.05s cubic-bezier(.45,.05,.25,1) 3.4s both}
+@keyframes cover-open-v9{
+  0%{transform:perspective(1300px) rotateY(0);opacity:1;visibility:visible}
+  18%{transform:perspective(1300px) rotateY(-24deg) skewY(.6deg)}
+  52%{transform:perspective(1300px) rotateY(-96deg) skewY(-.8deg)}
+  78%{transform:perspective(1300px) rotateY(-158deg)}
+  90%{transform:perspective(1300px) rotateY(-172deg)}
+  100%{transform:perspective(1300px) rotateY(-166deg);opacity:0;visibility:hidden}
+}
+.envelope.is-open .cover-spine{animation:cover-spine-v9 1.05s ease 3.4s both}
+@keyframes cover-spine-v9{0%{opacity:0}25%{opacity:1}80%{opacity:.85}100%{opacity:0}}
+/* Other openings: card presents, then same cover opens */
+.envelope:not(.opening-classic-envelope).is-open .card-cover{
+  animation:cover-open-v9 1.05s cubic-bezier(.45,.05,.25,1) 2.05s both}
+.envelope:not(.opening-classic-envelope).is-open .cover-spine{
+  animation:cover-spine-v9 1.05s ease 2.05s both}
+.envelope:not(.opening-classic-envelope).is-open .arch-card::before{
+  animation:glint-clipped .65s ease 3.1s 1 both}
+/* Lite / reduced motion: short fade, cover removed, message readable */
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open,.envelope.is-open::before{animation:none}
+  .envelope.is-open .envelope-flap{animation:none;z-index:0;
+    transform:perspective(1150px) rotateX(-162deg)}
+  .envelope.is-open .card-window{animation:none;clip-path:none;z-index:6}
+  .envelope.is-open .arch-card{animation:none;opacity:1;
+    transform:translate(-50%,-50%) scale(1)}
+  .card-cover{display:none}
+  .envelope.is-open .flap-back,.envelope.is-open .env-interior,
+  .envelope.is-open .mouth-liner,.envelope.is-open .mouth-wall,
+  .envelope.is-open .mouth-shadow{transition:none}
+}
+.lite-mode .envelope.is-open,.lite-mode .envelope.is-open::before{animation:none}
+.lite-mode .envelope.is-open .envelope-flap{animation:none;z-index:0;
+  transform:perspective(1150px) rotateX(-162deg)}
+.lite-mode .envelope.is-open .card-window{animation:none;clip-path:none;z-index:6}
+.lite-mode .envelope.is-open .arch-card{animation:none;opacity:1;
+  transform:translate(-50%,-50%) scale(1)}
+.lite-mode .card-cover{display:none}
+.lite-mode .envelope.is-open .flap-back,.lite-mode .envelope.is-open .env-interior,
+.lite-mode .envelope.is-open .mouth-liner,.lite-mode .envelope.is-open .mouth-wall,
+.lite-mode .envelope.is-open .mouth-shadow{transition:none}

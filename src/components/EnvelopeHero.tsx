@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const PETALS = [
-  { left: "14%", delay: "2.55s" },
-  { left: "28%", delay: "2.85s" },
-  { left: "42%", delay: "2.65s" },
-  { left: "58%", delay: "3.0s" },
-  { left: "72%", delay: "3.15s" },
-  { left: "86%", delay: "3.15s" },
+  { left: "14%", delay: "3.45s" },
+  { left: "28%", delay: "3.7s" },
+  { left: "42%", delay: "3.55s" },
+  { left: "58%", delay: "3.85s" },
+  { left: "72%", delay: "3.95s" },
+  { left: "86%", delay: "3.95s" },
 ];
 
 const LEAVES = [
@@ -181,6 +181,18 @@ export default function EnvelopeHero() {
             dragging.current = null;
           }}
         >
+          <div className="card-cover" aria-hidden="true">
+            <span className="cover-face cover-front">
+              <span className="cover-monogram">A &amp; B</span>
+              <span className="cover-names">Ayesha &amp; Bilal</span>
+              <span className="cover-rule" />
+              <span className="cover-note">With love, for you</span>
+            </span>
+            <span className="cover-face cover-inside">
+              <span className="cover-inside-note">You are warmly invited…</span>
+            </span>
+            <span className="cover-spine" />
+          </div>
           <div className="botanical-arch" aria-hidden="true">
             {LEAVES.map((leaf, i) => (
               <span

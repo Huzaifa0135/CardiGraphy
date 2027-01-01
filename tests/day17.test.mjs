@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-const v8 = css.slice(css.indexOf("OPENING V8"));
+const v8 = css.slice(css.indexOf("OPENING V8"), css.indexOf("OPENING V9"));
 
 test("opening v8: legacy flap-parent inset shadow (gold band) removed", () => {
   assert.ok(v8.length > 0, "v8 section exists");
