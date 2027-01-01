@@ -69,3 +69,23 @@ export function makeVariations(
   catalog: { palettes: string[]; scenes: string[]; fonts: string[] },
   offset?: number,
 ): Variation[];
+
+export interface RefineResult {
+  patch: {
+    title?: string;
+    subtitle?: string;
+    wording?: string;
+    date?: string;
+    time?: string;
+    venue?: string;
+    paletteName?: string;
+    scene?: string;
+    musicChoice?: string;
+    font?: string;
+    type?: string;
+    templateId?: string;
+  };
+  understood: string[];
+  changed: boolean;
+}
+export function refinePrompt(prompt: string): RefineResult;

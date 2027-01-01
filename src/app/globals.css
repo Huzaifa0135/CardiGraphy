@@ -383,3 +383,224 @@ body {
     display: none;
   }
 }
+
+/* ---------- Realistic 3D paper cards (2027-01-01 upgrade) ----------
+   Layered depth in the approved sage/ivory/gold look: paper grain,
+   card-stock thickness edge, inner bevel, gold-foil glare that follows
+   the pointer tilt, parallax botanical layers and shadows that shift
+   with tilt. Centre-settle + disappearing flap behaviour unchanged. */
+
+:root {
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* Soft ground shadow under the envelope; spreads as the card settles. */
+.envelope::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -7%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(47, 51, 36, 0.42), transparent 70%);
+  filter: blur(10px);
+  transform: translateZ(-60px);
+  transition: opacity 1.2s ease 1.2s, transform 1.2s ease 1.2s;
+  pointer-events: none;
+}
+.envelope.is-open::before {
+  opacity: 0.65;
+  transform: translateZ(-60px) scaleX(0.82) translateY(10px);
+}
+
+/* Envelope body: folded-paper shading — side folds, bottom fold,
+   dark opening slit at the top, grain over the sage paper. */
+.envelope-body {
+  background:
+    linear-gradient(180deg, rgba(38, 44, 28, 0.34), transparent 9%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16), transparent 18%, transparent 82%, rgba(38, 44, 28, 0.22)),
+    linear-gradient(0deg, rgba(38, 44, 28, 0.26), transparent 26%),
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.35), transparent 55%),
+    linear-gradient(160deg, #9db088 0%, var(--sage) 45%, var(--sage-deep) 100%);
+  box-shadow:
+    0 34px 64px -18px rgba(47, 51, 36, 0.55),
+    0 10px 22px -8px rgba(47, 51, 36, 0.4),
+    inset 0 1px 0 rgba(251, 247, 236, 0.5),
+    inset 0 -14px 24px rgba(38, 44, 28, 0.28),
+    inset 12px 0 22px rgba(38, 44, 28, 0.14),
+    inset -12px 0 22px rgba(38, 44, 28, 0.18),
+    inset 0 0 0 1px rgba(251, 247, 236, 0.35);
+}
+.envelope-body::before {
+  /* Fold creases with a light edge + shadow edge, like real folded paper. */
+  background:
+    linear-gradient(115deg, transparent 49.35%, rgba(251, 247, 236, 0.4) 49.8%, rgba(38, 44, 28, 0.3) 50.25%, transparent 50.7%),
+    linear-gradient(-115deg, transparent 49.35%, rgba(251, 247, 236, 0.4) 49.8%, rgba(38, 44, 28, 0.3) 50.25%, transparent 50.7%),
+    linear-gradient(0deg, transparent 31.6%, rgba(251, 247, 236, 0.22) 32%, rgba(38, 44, 28, 0.2) 32.5%, transparent 33%);
+}
+.envelope-body::after {
+  /* Paper grain over the whole envelope body. */
+  background-image: var(--paper-grain);
+  background-size: 160px 160px;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+}
+
+/* Flap: shaded underside gradient, foil edge, grain. */
+.envelope-flap {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 34%),
+    linear-gradient(180deg, #f9f1de 0%, var(--cream) 62%, #e2d0a8 100%);
+  box-shadow: inset 0 -10px 18px rgba(138, 100, 20, 0.22);
+  filter: drop-shadow(0 10px 14px rgba(47, 51, 36, 0.38));
+}
+
+/* Wax seal: irregular poured-wax blob with embossed ring and depth. */
+.wax-seal {
+  border-radius: 47% 53% 52% 48% / 52% 46% 54% 48%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 248, 220, 0.95), transparent 42%),
+    radial-gradient(circle at 50% 55%, var(--gold-light), var(--gold) 58%, var(--gold-deep) 92%);
+  box-shadow:
+    0 12px 22px rgba(47, 51, 36, 0.45),
+    0 3px 6px rgba(47, 51, 36, 0.35),
+    inset 0 2px 4px rgba(255, 248, 220, 0.8),
+    inset 0 -6px 10px rgba(90, 62, 8, 0.55);
+  text-shadow: 0 1px 1px rgba(90, 62, 8, 0.7), 0 -1px 1px rgba(255, 248, 220, 0.6);
+}
+.wax-seal::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 48% 52% 50% 50% / 50% 48% 52% 50%;
+  border: 2px solid rgba(255, 240, 200, 0.55);
+  box-shadow:
+    inset 0 2px 3px rgba(90, 62, 8, 0.55),
+    0 1px 1px rgba(255, 248, 220, 0.5);
+}
+
+/* Arch card: real card stock — thickness edge, inner bevel, grain,
+   foil glare following tilt, shadow shifting opposite the tilt.
+   overflow visible + preserve-3d so layers can sit at real depths;
+   pseudo overlays carry the arch radius so nothing spills. */
+.arch-card {
+  overflow: visible;
+  transform-style: preserve-3d;
+  background:
+    radial-gradient(90% 60% at 50% 8%, rgba(217, 180, 91, 0.38), transparent 60%),
+    linear-gradient(165deg, #fffefa 0%, var(--ivory) 52%, var(--cream) 100%);
+  box-shadow:
+    calc(var(--tilt-y-num, 0) * -1.4px) calc(30px + var(--tilt-x-num, 0) * 1.2px) 52px -16px rgba(47, 51, 36, 0.58),
+    calc(var(--tilt-y-num, 0) * -0.7px) 14px 26px -10px rgba(47, 51, 36, 0.42),
+    1px 1px 0 #e8dcbc, 2px 2px 0 #e0d0a8, 3px 3px 0 #d5c193, 4px 4px 0 #c9b07e,
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(185, 138, 47, 0.6),
+    inset 0 0 0 7px var(--ivory),
+    inset 0 0 0 8px rgba(185, 138, 47, 0.4),
+    inset 0 0 34px rgba(185, 138, 47, 0.16);
+}
+/* Gold-foil glare that follows the pointer tilt. */
+.arch-card::before {
+  border-radius: inherit;
+  background:
+    radial-gradient(420px circle at var(--glare-x, 50%) var(--glare-y, 18%),
+      rgba(255, 240, 200, 0.5), rgba(217, 180, 91, 0.16) 42%, transparent 68%),
+    linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+  z-index: 4;
+}
+.envelope.is-open .arch-card::before {
+  animation: light-sweep 2.2s ease 1.9s 1;
+  opacity: 1;
+}
+/* Paper grain + soft vignette over the card face. */
+.arch-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--paper-grain);
+  background-size: 160px 160px;
+  opacity: 0.13;
+  mix-blend-mode: multiply;
+  box-shadow: inset 0 0 46px rgba(138, 100, 20, 0.14);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Parallax layers inside the card. */
+.botanical-arch {
+  transform: translateZ(16px);
+  box-shadow:
+    inset 0 0 0 1px rgba(185, 138, 47, 0.35),
+    inset 0 14px 26px rgba(125, 143, 105, 0.2);
+}
+.leaf {
+  filter: drop-shadow(0 3px 3px rgba(47, 51, 36, 0.35));
+  background: linear-gradient(90deg, var(--sage-deep), var(--sage) 55%, var(--sage-soft));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+.botanical-arch .leaf {
+  translate: 0 0 26px;
+}
+.arch-content {
+  transform: translateZ(44px);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* Studio/template preview card: same stock, glare + hover tilt. */
+.card-preview {
+  position: relative;
+  transform-style: preserve-3d;
+  transform:
+    perspective(1100px)
+    rotateX(calc(var(--tilt-x-num, 0) * 1deg))
+    rotateY(calc(var(--tilt-y-num, 0) * 1deg));
+  transition: transform 0.35s ease, max-width 0.45s ease, border-radius 0.45s ease;
+  will-change: transform;
+}
+.card-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(380px circle at var(--glare-x, 50%) var(--glare-y, 15%),
+      rgba(255, 240, 200, 0.42), transparent 65%),
+    var(--paper-grain);
+  background-size: auto, 160px 160px;
+  opacity: 0.5;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+.card-preview .leaf {
+  translate: 0 0 24px;
+}
+
+/* Chat typing indicator dots. */
+.chat-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sage);
+  display: inline-block;
+  animation: chat-typing 1.1s ease-in-out infinite;
+}
+.chat-typing span:nth-child(2) { animation-delay: 0.15s; }
+.chat-typing span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes chat-typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-preview { transform: none; transition: none; }
+  .chat-typing span { animation: none; opacity: 0.7; }
+  .envelope.is-open .arch-card::before { animation: none; opacity: 0.55; }
+}
+.lite-mode .card-preview { transform: none; }
+.lite-mode .arch-card::before { opacity: 0.4; }

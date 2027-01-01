@@ -246,13 +246,17 @@ function extractVenue(text) {
 
 function extractNames(text, type) {
   const pair =
-    text.match(/\bfor\s+([A-Z][a-zA-Z'-]+)\s+(?:and|&)\s+([A-Z][a-zA-Z'-]+)/) ||
-    text.match(/\b([A-Z][a-zA-Z'-]+)\s+(?:and|&)\s+([A-Z][a-zA-Z'-]+)(?:'s)?\s+(?:wedding|shaadi|shadi|nikkah|walima|mehndi)/i);
+    text.match(/\bfor\s+([A-Z][a-zA-Z'-]+)\s+(?:and|&|aur)\s+([A-Z][a-zA-Z'-]+)/) ||
+    text.match(/\b([A-Z][a-zA-Z'-]+)\s+(?:and|&|aur)\s+([A-Z][a-zA-Z'-]+)(?:'s)?\s+(?:wedding|shaadi|shadi|nikkah|walima|mehndi|ki\s+shaadi|ki\s+shadi)/i) ||
+    text.match(/\b([A-Z][a-zA-Z'-]+)\s+aur\s+([A-Z][a-zA-Z'-]+)\s+ki\s+(?:shaadi|shadi|mehndi)/i);
   if (pair) return `${pair[1]} & ${pair[2]}`;
   const turns = text.match(/\b([A-Z][a-zA-Z'-]+)\s+turns\s+(\d{1,3})\b/);
   if (turns) return `${turns[1]} turns ${turns[2]}!`;
   if (type === "Birthday") {
-    const single = text.match(/\bfor\s+([A-Z][a-zA-Z'-]+)/);
+    const single =
+      text.match(/\bfor\s+([A-Z][a-zA-Z'-]+)/) ||
+      text.match(/\b([A-Z][a-zA-Z'-]+)\s+ki\s+salgirah/i) ||
+      text.match(/\b(?:beti|beta|daughter|son)\s+([A-Z][a-zA-Z'-]+)/i);
     if (single) return `Happy Birthday ${single[1]}!`;
   }
   if (type === "Mehndi") {
@@ -339,4 +343,106 @@ export function makeVariations(catalog, offset = 0) {
       font: pick(fonts, offset + i),
     };
   });
+}
+
+/* ---------------- Chat follow-up refinement ---------------- */
+
+const FONT_HINTS = [
+  ["'Segoe Script', 'Brush Script MT', cursive", ["script font", "handwritten", "calligraphy font"]],
+  ["Inter, system-ui, sans-serif", ["modern font", "clean font", "sans"]],
+  ["Georgia, 'Times New Roman', serif", ["classic font", "georgia"]],
+  ["'Playfair Display', Georgia, serif", ["elegant font", "playfair", "serif font"]],
+];
+
+/**
+ * Read a follow-up chat message and return a patch for the current card.
+ * Only fields the user actually mentioned are patched; everything else on
+ * the card is left untouched. Pure + testable, same engine as parsePrompt.
+ */
+export function refinePrompt(prompt) {
+  const text = typeof prompt === "string" ? prompt.trim() : "";
+  const lower = ` ${text.toLowerCase()} `;
+  const patch = {};
+  const understood = [];
+
+  const palette = PALETTE_HINTS.find(([, words]) =>
+    words.some((w) => lower.includes(w)),
+  );
+  if (palette) {
+    patch.paletteName = palette[0];
+    understood.push(`Colours changed to ${palette[0]}`);
+  }
+  const scene = SCENE_HINTS.find(([, words]) =>
+    words.some((w) => lower.includes(w)),
+  );
+  if (scene) {
+    patch.scene = scene[0];
+    understood.push(`Scene changed to ${scene[0]}`);
+  }
+  const music = MUSIC_HINTS.find(([, words]) =>
+    words.some((w) => lower.includes(w)),
+  );
+  if (music) {
+    patch.musicChoice = music[0];
+    understood.push("Music changed");
+  }
+  const font = FONT_HINTS.find(([, words]) =>
+    words.some((w) => lower.includes(w)),
+  );
+  if (font) {
+    patch.font = font[0];
+    understood.push("Font changed");
+  }
+
+  const date = extractDate(text);
+  if (date) {
+    patch.date = date;
+    understood.push(`Date changed to ${date}`);
+  }
+  const time = extractTime(text);
+  if (time) {
+    patch.time = time;
+    understood.push(`Time changed to ${time}`);
+  }
+  const venue =
+    extractVenue(text) ||
+    (text.match(/\bvenue\s*(?:is|:|to)?\s+([A-Z][A-Za-z' ,-]{2,60})/)?.[1] ?? "")
+      .replace(/\s+(please|plz)$/i, "")
+      .trim();
+  if (venue) {
+    patch.venue = venue;
+    understood.push(`Venue changed to ${venue}`);
+  }
+
+  const wording = text.match(/\b(?:wording|message|text)\s*(?:is|:|to)\s+"?([^"]{3,200})"?$/i);
+  if (wording) {
+    patch.wording = wording[1].trim();
+    understood.push("Wording updated");
+  }
+
+  const explicitTitle = text.match(
+    /\b(?:change (?:the )?(?:name|title)|name|title)\s*(?:is|:|to)\s+([A-Z][A-Za-z'& -]{1,60})/,
+  );
+  const rule = TYPE_RULES.find((r) => r.words.some((w) => lower.includes(w)));
+  const title =
+    (explicitTitle
+      ? explicitTitle[1].trim().replace(/\s+(?:and|aur)\s+/i, " & ")
+      : "") ||
+    extractNames(text, rule?.type ?? "Greeting");
+  if (title) {
+    patch.title = title;
+    understood.push(`Title changed to ${title}`);
+  }
+
+  // Only switch card type when the user clearly asks to convert it, so a
+  // follow-up like "add lanterns" never rebuilds the whole card.
+  if (rule && /\b(make it|change it to|convert|turn it into|instead)\b/i.test(text)) {
+    patch.type = rule.type;
+    patch.templateId = rule.templateId;
+    patch.subtitle = rule.subtitle;
+    if (!patch.wording) patch.wording = rule.wording;
+    understood.push(`Card type changed to ${rule.type}`);
+  }
+
+  return { patch, understood, changed: understood.length > 0 };
 }

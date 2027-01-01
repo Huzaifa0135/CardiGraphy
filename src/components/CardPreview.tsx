@@ -18,20 +18,39 @@ export default function CardPreview({
   const accent = draft.accent || palette.accent;
   const dateLine = [draft.date, draft.time].filter(Boolean).join(" · ");
 
+  function handlePointer(e: React.PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    const el = e.currentTarget;
+    el.style.setProperty("--tilt-y-num", String(((px - 0.5) * 14).toFixed(2)));
+    el.style.setProperty("--tilt-x-num", String(((0.5 - py) * 10).toFixed(2)));
+    el.style.setProperty("--glare-x", `${Math.round(px * 100)}%`);
+    el.style.setProperty("--glare-y", `${Math.round(py * 100)}%`);
+  }
+  function resetPointer(e: React.PointerEvent<HTMLDivElement>) {
+    const el = e.currentTarget;
+    el.style.setProperty("--tilt-y-num", "0");
+    el.style.setProperty("--tilt-x-num", "0");
+    el.style.setProperty("--glare-x", "50%");
+    el.style.setProperty("--glare-y", "15%");
+  }
+
   return (
     <div
-      className="card-preview mx-auto w-full overflow-hidden text-center"
+      className="card-preview mx-auto w-full text-center"
+      onPointerMove={handlePointer}
+      onPointerLeave={resetPointer}
       style={{
         maxWidth: wide ? 560 : 340,
         borderRadius: wide ? "220px 220px 22px 22px" : "999px 999px 20px 20px",
         background: `radial-gradient(90% 55% at 50% 6%, ${palette.soft} 0%, transparent 65%), linear-gradient(180deg, #fffdf4 0%, ${palette.paper} 55%, ${palette.soft} 100%)`,
-        boxShadow: `0 24px 44px -14px rgba(47,51,36,0.45), inset 0 0 0 1px ${accent}88, inset 0 0 0 7px ${palette.paper}, inset 0 0 0 8px ${accent}55`,
+        boxShadow: `calc(var(--tilt-y-num, 0) * -1.2px) calc(28px + var(--tilt-x-num, 0) * 1px) 48px -16px rgba(47,51,36,0.55), 1px 1px 0 #e8dcbc, 2px 2px 0 #e0d0a8, 3px 3px 0 #d5c193, 4px 4px 0 #c9b07e, inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px ${accent}88, inset 0 0 0 7px ${palette.paper}, inset 0 0 0 8px ${accent}55, inset 0 0 34px ${accent}22`,
         fontFamily: draft.font,
-        transition: "max-width 0.45s ease, border-radius 0.45s ease",
       }}
     >
       <div
-        className="relative px-6 pb-8 pt-10"
+        className="arch-content relative px-6 pb-8 pt-10"
         style={{
           background: `radial-gradient(60% 40% at 50% 22%, ${palette.mid}33, transparent 70%)`,
         }}

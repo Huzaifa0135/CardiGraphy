@@ -3,9 +3,9 @@ import Link from "next/link";
 import SmartPrompt from "@/components/SmartPrompt";
 
 export const metadata: Metadata = {
-  title: "Smart Prompt — CardiGraphy",
+  title: "Card Chat — CardiGraphy",
   description:
-    "Describe your card and build an editable 3D motion card from approved templates, with four design variations and token costs shown before you spend.",
+    "Chat with CardiGraphy Card Chat: describe your card in English or Roman Urdu and generate an editable 3D motion card, refine it by chatting, and share the guest link.",
 };
 
 export default function CreatePage() {
@@ -17,7 +17,7 @@ export default function CreatePage() {
         </Link>
         <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-ink/75">
           <Link href="/templates" className="hover:text-sage-deep">Templates</Link>
-          <Link href="/create" className="text-sage-deep">Smart Prompt</Link>
+          <Link href="/create" className="text-sage-deep">Card Chat</Link>
           <Link href="/studio" className="hover:text-sage-deep">Studio</Link>
           <Link href="/plans" className="hover:text-sage-deep">Plans</Link>
         </nav>
@@ -25,15 +25,15 @@ export default function CreatePage() {
 
       <section className="mx-auto w-full max-w-6xl px-5 pb-16 pt-4">
         <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-deep">
-          Smart Prompt builder
+          Card Chat generator
         </p>
         <h1 className="mt-3 font-serif text-4xl leading-tight text-sage-deep">
-          Describe it, then make it yours
+          Chat, generate, send your card
         </h1>
         <p className="mt-3 max-w-2xl text-sm text-ink/70">
-          One line about your occasion becomes an editable arch card with four
-          design variations — then publish the guest link or finish it in the
-          Studio.
+          Describe your occasion in the chat — English or Roman Urdu — and
+          your 3D card is generated beside it. Keep chatting to change
+          colours, names, date or music, then share the guest link.
         </p>
         <div className="mt-8">
           <SmartPrompt />
