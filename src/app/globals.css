@@ -1714,3 +1714,67 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
 .lite-mode .envelope.is-open .card-window{animation:none;clip-path:none;z-index:6}
 .lite-mode .envelope.is-open .arch-card{animation:none;opacity:1;transform:translate(-50%,-50%) scale(1)}
 .lite-mode .envelope.is-open .wax-seal{animation:none;opacity:0}
+
+/* =====================================================================
+   OPENING V5 (flap geometry fix ONLY) — v4 rotated +188deg, sending the
+   tip toward the viewer so the flap ended as a wide beige triangle
+   floating above the envelope. Correct model: flap BASE = envelope top
+   edge (hinge, transform-origin top), TIP down to centre when closed.
+   Negative rotateX lifts the tip up/back over the hinge; past vertical
+   the flap folds DOWN behind the envelope body (translateY while z=0),
+   so settled only a slim liner tip peeks above the top edge behind the
+   card. Corners inset 1px: never wider than the envelope.
+   ===================================================================== */
+.envelope-flap{
+  left:1px;right:1px;top:0;height:39%;
+  transform-origin:50% 0;z-index:6;
+}
+.envelope.is-open .envelope-flap{
+  animation:flap-v5 .9s cubic-bezier(.42,.04,.16,1) .55s both;
+}
+@keyframes flap-v5{
+  0%{z-index:6;transform:perspective(1150px) translateY(0) rotateX(0deg)}
+  38%{z-index:6;transform:perspective(1150px) translateY(0) rotateX(-68deg)}
+  55%{z-index:0;transform:perspective(1150px) translateY(0) rotateX(-112deg)}
+  78%{z-index:0;transform:perspective(1150px) translateY(45%) rotateX(-158deg)}
+  100%{z-index:0;transform:perspective(1150px) translateY(84%) rotateX(-176deg)}
+}
+
+/* Seal minor: monogram + inner ring live INSIDE each clipped half, so
+   they split with the halves; parent text/ring (ghost bridge) hidden.
+   Crack line fades out instead of leaving a dark spike. */
+.wax-seal{color:transparent;text-shadow:none}
+.wax-seal::before{opacity:0}
+.seal-half::before{
+  content:"C";position:absolute;inset:9px;display:grid;place-items:center;
+  border:2px solid rgba(255,240,200,.55);
+  border-radius:48% 52% 50% 50%/50% 48% 52% 50%;
+  color:#fff8e6;font-family:var(--font-serif),"Playfair Display",Georgia,serif;
+  font-size:1.35rem;text-shadow:0 1px 1px rgba(90,62,8,.7);
+}
+.envelope.is-open .seal-crack-line{animation:crack-draw-v5 .5s ease .05s both}
+@keyframes crack-draw-v5{
+  0%{opacity:0;transform:rotate(4deg) scaleY(0)}
+  45%{opacity:1;transform:rotate(4deg) scaleY(1)}
+  100%{opacity:0;transform:rotate(4deg) scaleY(1)}
+}
+
+/* Hairline minor: clip card window 2px tighter at envelope bottom
+   during the rise (bottom inset 11% -> 11.5% of window height). */
+.card-window{clip-path:inset(27.6% 0 11.5% 0 round 12px)}
+.envelope.is-open .card-window{animation:card-window-v5 1.35s ease 1.65s both}
+@keyframes card-window-v5{
+  0%{z-index:2;clip-path:inset(27.6% 0 11.5% 0 round 12px)}
+  45%{z-index:2;clip-path:inset(4% 0 11.5% 0 round 12px)}
+  72%{z-index:2;clip-path:inset(0 0 8.5% 0 round 12px)}
+  82%{z-index:6;clip-path:inset(0 0 3% 0 round 12px)}
+  100%{z-index:6;clip-path:inset(0 0 0 0 round 12px)}
+}
+.envelope:not(.opening-classic-envelope) .card-window{clip-path:none;animation:none}
+
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open .envelope-flap{animation:none;z-index:0;
+    transform:perspective(1150px) translateY(84%) rotateX(-176deg)}
+}
+.lite-mode .envelope.is-open .envelope-flap{animation:none;z-index:0;
+  transform:perspective(1150px) translateY(84%) rotateX(-176deg)}
