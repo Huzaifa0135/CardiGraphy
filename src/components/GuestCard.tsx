@@ -337,10 +337,12 @@ export default function GuestCard() {
           {!lite && PETALS.map((p, i) => (
             <span key={i} className="petal" style={{ left: p.left, animationDelay: p.delay }} />
           ))}
+          <div className="envelope-lining" aria-hidden="true" />
           <div className="envelope-body" />
+          <div className="flap-shadow" aria-hidden="true" />
           <div className="envelope-flap" />
           <div className="wax-seal" aria-hidden="true">
-            {(card.title.trim()[0] ?? "C").toUpperCase()}
+            {(card.title.trim()[0] ?? "C").toUpperCase()}<span className="seal-shard shard-1" aria-hidden="true" /><span className="seal-shard shard-2" aria-hidden="true" /><span className="seal-shard shard-3" aria-hidden="true" /><span className="seal-shard shard-4" aria-hidden="true" />
           </div>
 
           <div
@@ -376,26 +378,26 @@ export default function GuestCard() {
             </div>
             <div className="arch-content relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
               {card.subtitle ? (
-                <p className="reveal-line card-text-wrap max-w-full text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep" style={{ transitionDelay: "2s" }}>
+                <p className="reveal-line card-text-wrap max-w-full text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep" style={{ transitionDelay: "3.55s" }}>
                   {card.subtitle}
                 </p>
               ) : null}
-              <h1 className="reveal-line card-text-wrap mt-3 max-w-full font-serif text-3xl leading-tight text-sage-deep sm:text-4xl" style={{ transitionDelay: "2.15s" }}>
+              <h1 className="reveal-line card-text-wrap mt-3 max-w-full font-serif text-3xl leading-tight text-sage-deep sm:text-4xl" style={{ transitionDelay: "3.7s" }}>
                 {card.title}
               </h1>
-              <div className="reveal-line mt-4 h-px w-24 bg-gold/70" style={{ transitionDelay: "2.3s" }} />
+              <div className="reveal-line mt-4 h-px w-24 bg-gold/70" style={{ transitionDelay: "3.85s" }} />
               {card.wording ? (
-                <p className="reveal-line card-text-wrap mt-4 max-w-full font-serif text-base italic text-ink/80" style={{ transitionDelay: "2.45s" }}>
+                <p className="reveal-line card-text-wrap mt-4 max-w-full font-serif text-base italic text-ink/80" style={{ transitionDelay: "4s" }}>
                   {card.wording}
                 </p>
               ) : null}
               {dateLine ? (
-                <p className="reveal-line mt-3 text-sm font-semibold tracking-wide text-sage-deep" style={{ transitionDelay: "2.6s" }}>
+                <p className="reveal-line mt-3 text-sm font-semibold tracking-wide text-sage-deep" style={{ transitionDelay: "4.15s" }}>
                   {dateLine}
                 </p>
               ) : null}
               {card.venue ? (
-                <p className="reveal-line card-text-wrap mt-1 max-w-full text-xs text-ink/70" style={{ transitionDelay: "2.75s" }}>
+                <p className="reveal-line card-text-wrap mt-1 max-w-full text-xs text-ink/70" style={{ transitionDelay: "4.3s" }}>
                   {card.venue}
                 </p>
               ) : null}
