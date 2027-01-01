@@ -1,4 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Playfair_Display } from "next/font/google";
+
+// Self-hosted by Next.js: preloaded, font-display swap, no external
+// stylesheet request blocking first paint.
+const inter = Inter({ subsets: ["latin"], weight: ["400","500","600"], display: "swap", variable: "--font-sans" });
+const playfair = Playfair_Display({ subsets: ["latin"], weight: ["500","600","700"], style: ["normal","italic"], display: "swap", variable: "--font-serif" });
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -34,18 +40,8 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap"
-          rel="stylesheet"
-        />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       </head>
       <body>

@@ -26,9 +26,9 @@ import {
 } from "@/lib/day4.mjs";
 
 const PETALS = [
-  { left: "14%", delay: "0.85s" }, { left: "28%", delay: "1.15s" },
-  { left: "42%", delay: "0.95s" }, { left: "58%", delay: "1.3s" },
-  { left: "72%", delay: "1.05s" }, { left: "86%", delay: "1.45s" },
+  { left: "14%", delay: "2.15s" }, { left: "28%", delay: "2.45s" },
+  { left: "42%", delay: "2.25s" }, { left: "58%", delay: "2.6s" },
+  { left: "72%", delay: "2.35s" }, { left: "86%", delay: "2.75s" },
 ];
 
 const LEAVES = [
@@ -120,6 +120,7 @@ export default function GuestCard() {
   const [rsvpMessage, setRsvpMessage] = useState("");
   const t = labelsFor(lang);
   const dragging = useRef<{ px: number; py: number } | null>(null);
+  const tiltRaf = useRef<number | null>(null);
   const replayTimer = useRef<number | null>(null);
   const music = useTuneMusic(card?.musicChoice ?? "soft-piano");
 
@@ -340,7 +341,7 @@ export default function GuestCard() {
           {!lite && PETALS.map((p, i) => (
             <span key={i} className="petal" style={{ left: p.left, animationDelay: p.delay }} />
           ))}
-          <div className="env-interior" aria-hidden="true" />
+          <div className="env-interior" aria-hidden="true"><span className="mouth-liner" /><span className="mouth-wall mouth-wall-l" /><span className="mouth-wall mouth-wall-r" /><span className="mouth-shadow" /></div>
 
           <div
             className={`arch-card layout-${normalizeLayout(card.layout)}`}
@@ -361,10 +362,11 @@ export default function GuestCard() {
               if (!open || !dragging.current) return;
               const dx = e.clientX - dragging.current.px;
               const dy = e.clientY - dragging.current.py;
-              setTilt({
+              if (tiltRaf.current !== null) return;
+              tiltRaf.current = requestAnimationFrame(() => { tiltRaf.current = null; setTilt({
                 x: Math.max(-12, Math.min(12, -dy / 6)),
                 y: Math.max(-18, Math.min(18, dx / 5)),
-              });
+              }); });
             }}
             onPointerUp={() => { dragging.current = null; }}
             onPointerLeave={() => { dragging.current = null; }}
@@ -403,11 +405,11 @@ export default function GuestCard() {
           </div>
 
           <div className="wax-seal" aria-hidden="true">
-            {(card.title.trim()[0] ?? "C").toUpperCase()}<span className="seal-shard shard-1" aria-hidden="true" /><span className="seal-shard shard-2" aria-hidden="true" /><span className="seal-shard shard-3" aria-hidden="true" /><span className="seal-shard shard-4" aria-hidden="true" />
+            <span className="seal-half seal-half-l" /><span className="seal-half seal-half-r" /><span className="seal-crack-line" />{(card.title.trim()[0] ?? "C").toUpperCase()}<span className="seal-shard shard-1" aria-hidden="true" /><span className="seal-shard shard-2" aria-hidden="true" /><span className="seal-shard shard-3" aria-hidden="true" /><span className="seal-shard shard-4" aria-hidden="true" />
           </div>
           <div className="env-pocket" aria-hidden="true" />
           <div className="envelope-flap" aria-hidden="true">
-            <span className="flap-face flap-front" />
+            <span className="flap-face flap-front"><span className="seal-remnant" /></span>
             <span className="flap-face flap-back" />
           </div>
           <div className="opening-overlay" aria-hidden="true">

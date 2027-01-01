@@ -38,8 +38,8 @@ test("viewport, theme-color and OG basics present; no invented domain", () => {
   assert.match(layout, /openGraph/);
   assert.doesNotMatch(layout, /metadataBase\s*:/);
   // Fonts: display=swap + preconnect (verified, kept).
-  assert.match(layout, /display=swap/);
-  assert.match(layout, /rel="preconnect"/);
+  assert.match(layout, /display: "swap"/);
+  assert.match(layout, /next\/font\/google/);
 });
 
 test("skip link targets a main landmark on every page", () => {
