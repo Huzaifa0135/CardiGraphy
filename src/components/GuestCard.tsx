@@ -394,7 +394,7 @@ export default function GuestCard() {
             </div>
             <div className="arch-content relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
               {card.subtitle ? (
-                <p className="reveal-line card-text-wrap max-w-full text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep">
+                <p className="reveal-line card-text-wrap card-eyebrow max-w-full font-semibold uppercase text-gold-deep">
                   {card.subtitle}
                 </p>
               ) : null}

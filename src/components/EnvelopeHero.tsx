@@ -204,7 +204,7 @@ export default function EnvelopeHero() {
           </div>
           <div className="arch-content relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
             <p
-              className="reveal-line text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-gold-deep"
+              className="reveal-line card-eyebrow font-semibold uppercase text-gold-deep"
               >
               Together with their families
             </p>
