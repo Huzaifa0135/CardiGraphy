@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-const v7 = css.slice(css.indexOf("OPENING V7"));
+const v7 = css.slice(css.indexOf("OPENING V7"), css.indexOf("OPENING V8"));
 
 test("flap v7: back-face clip pre-inverted so rotateX(180) maps base to hinge", () => {
   assert.ok(v7.length > 0, "v7 section exists");

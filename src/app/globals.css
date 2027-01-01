@@ -2434,3 +2434,93 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
   transform:translate(-50%,-54%) scale(1)}
 .lite-mode .envelope:not(.opening-classic-envelope).is-open .arch-card{
   transform:translate(-50%,-50%) scale(1)}
+
+/* =====================================================================
+   OPENING V14 (polish defects only — v13 crisp settle kept exact)
+   1 corner spikes: flap faces/pocket clipped to the rounded radius,
+     flap inset 6px so skew can never poke corners past the sides
+   2 seal double-disc: solid base disc swaps OFF at the exact frame
+     the clipped half-discs swap ON (one disc, two halves, no ghost)
+   3 flap bend: stronger visible clip-curve + gentler skew, corners
+     inside envelope width at every angle
+   4 controls: larger stage bottom reserve + control margin, settled
+     envelope never overlaps/clips Mute/Replay on any screen
+   ===================================================================== */
+/* 1+3) Flap inset + rounded-corner face clips + stronger bend */
+.envelope-flap{left:6px;right:6px}
+.flap-front{clip-path:polygon(2% 0,98% 0,100% 8%,50% 100%,0 8%)}
+.flap-back{clip-path:polygon(0 92%,50% 0,100% 92%,98% 100%,2% 100%)}
+.env-interior{overflow:hidden;border-radius:12px}
+.env-pocket{border-radius:12px;
+  clip-path:polygon(.7% 23.3%,25% 24.2%,50% 24.8%,75% 24.2%,99.3% 23.3%,100% 26%,100% 100%,0 100%,0 26%)}
+.envelope.is-open .envelope-flap{animation:flap-v14 1.85s linear .35s both}
+@keyframes flap-v14{
+  0%{z-index:6;transform:perspective(1150px) rotateX(0) skewX(0) scale(1,1)}
+  12%{z-index:6;transform:perspective(1150px) rotateX(-10deg) skewX(-1deg) scale(.99,.965)}
+  24%{z-index:6;transform:perspective(1150px) rotateX(-26deg) skewX(-1.2deg) scale(.988,.945)}
+  36%{z-index:6;transform:perspective(1150px) rotateX(-46deg) skewX(1deg) scale(.99,.955)}
+  48%{z-index:6;transform:perspective(1150px) rotateX(-68deg) skewX(-.8deg) scale(.992,.97)}
+  58%{z-index:6;transform:perspective(1150px) rotateX(-88deg) skewX(.6deg) scale(.995,.985)}
+  68%{z-index:0;transform:perspective(1150px) rotateX(-110deg) skewX(-.4deg) scale(.997,.995)}
+  78%{z-index:0;transform:perspective(1150px) rotateX(-132deg) skewX(.3deg)}
+  87%{z-index:0;transform:perspective(1150px) rotateX(-150deg) skewX(-.15deg)}
+  94%{z-index:0;transform:perspective(1150px) rotateX(-166deg)}
+  100%{z-index:0;transform:perspective(1150px) rotateX(-162deg) skewX(0) scale(1,1)}}
+.envelope.is-open .flap-front{animation:flap-bend-front-v14 1.85s linear .35s both}
+@keyframes flap-bend-front-v14{
+  0%,100%{clip-path:polygon(2% 0,98% 0,100% 8%,50% 100%,0 8%)}
+  24%{clip-path:polygon(2% 0,98% 0,99% 9%,68% 70%,57% 95%,46% 100%,35% 70%,1% 9%)}
+  48%{clip-path:polygon(2% 0,98% 0,99% 9%,67% 76%,50% 100%,33% 76%,1% 9%)}
+  72%{clip-path:polygon(2% 0,98% 0,99% 9%,63% 82%,50% 100%,37% 82%,1% 9%)}}
+.envelope.is-open .flap-back{animation:flap-bend-back-v14 1.85s linear .35s both;
+  transition:opacity .45s ease 1.45s,visibility 0s linear 1.45s}
+@keyframes flap-bend-back-v14{
+  0%,100%{clip-path:polygon(0 92%,50% 0,100% 92%,98% 100%,2% 100%)}
+  48%{clip-path:polygon(1% 91%,33% 24%,50% 0,67% 24%,99% 91%,98% 100%,2% 100%)}
+  72%{clip-path:polygon(1% 91%,37% 18%,50% 0,63% 18%,99% 91%,98% 100%,2% 100%)}}
+/* 2) One seal: base disc OFF exactly as half-discs ON (.33s) */
+.seal-half{border-radius:50%}
+.seal-half-l{clip-path:polygon(0 0,50% 0,44% 30%,54% 52%,43% 74%,50% 100%,0 100%)}
+.seal-half-r{clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%,43% 74%,54% 52%,44% 30%)}
+.envelope.is-open .wax-seal{animation:seal-base-v14 .45s ease .08s both}
+@keyframes seal-base-v14{
+  0%{transform:translate(-50%,-50%) scale(1) rotate(0);
+    background:radial-gradient(circle at 34% 26%,rgba(255,246,214,.95),transparent 42%),radial-gradient(circle at 52% 56%,var(--gold-light),var(--gold) 58%,var(--gold-deep) 94%);
+    box-shadow:0 10px 20px rgba(47,51,36,.45),0 3px 6px rgba(47,51,36,.35),inset 0 2px 4px rgba(255,248,220,.8),inset 0 -7px 11px rgba(90,62,8,.6)}
+  40%{transform:translate(-50%,-51%) scale(1.03) rotate(-1.2deg);
+    background:radial-gradient(circle at 34% 26%,rgba(255,246,214,.95),transparent 42%),radial-gradient(circle at 52% 56%,var(--gold-light),var(--gold) 58%,var(--gold-deep) 94%);
+    box-shadow:0 10px 20px rgba(47,51,36,.45),0 3px 6px rgba(47,51,36,.35),inset 0 2px 4px rgba(255,248,220,.8),inset 0 -7px 11px rgba(90,62,8,.6)}
+  55%{transform:translate(-50%,-50%) scale(1.015) rotate(.6deg);
+    background:radial-gradient(circle at 34% 26%,rgba(255,246,214,.95),transparent 42%),radial-gradient(circle at 52% 56%,var(--gold-light),var(--gold) 58%,var(--gold-deep) 94%);
+    box-shadow:0 10px 20px rgba(47,51,36,.45),0 3px 6px rgba(47,51,36,.35),inset 0 2px 4px rgba(255,248,220,.8),inset 0 -7px 11px rgba(90,62,8,.6)}
+  56%,100%{transform:translate(-50%,-50%) scale(1) rotate(0);
+    background:transparent;box-shadow:none}}
+.envelope.is-open .seal-half-l{animation:seal-l-v14 1.05s cubic-bezier(.3,.7,.4,1) .33s both}
+.envelope.is-open .seal-half-r{animation:seal-r-v14 1.05s cubic-bezier(.3,.7,.4,1) .33s both}
+@keyframes seal-l-v14{0%{opacity:0;visibility:visible;transform:translate(0,0) rotate(0)}
+  6%{opacity:1;visibility:visible;transform:translate(0,0) rotate(0)}
+  20%{opacity:1;transform:translate(-4px,3px) rotate(-4deg)}
+  55%{opacity:1;transform:translate(-12px,12px) rotate(-13deg)}
+  100%{opacity:0;visibility:hidden;transform:translate(-17px,34px) rotate(-24deg)}}
+@keyframes seal-r-v14{0%{opacity:0;visibility:visible;transform:translate(0,0) rotate(0)}
+  6%{opacity:1;visibility:visible;transform:translate(0,0) rotate(0)}
+  20%{opacity:1;transform:translate(4px,-4px) rotate(4deg)}
+  55%{opacity:1;transform:translate(11px,-16px) rotate(13deg)}
+  100%{opacity:0;visibility:hidden;transform:translate(15px,-30px) rotate(24deg)}}
+/* 4) Controls fully below settled envelope on every screen */
+.envelope-stage,.envelope-stage:has(.envelope.is-open){
+  padding-block:clamp(7rem,32vw,10rem) clamp(7rem,18vw,8.5rem)}
+.envelope-stage .mt-8{margin-top:3.75rem}
+@media (max-width:480px){
+  .envelope-stage,.envelope-stage:has(.envelope.is-open){
+    padding-block:clamp(6rem,34vw,8rem) clamp(6.5rem,22vw,7.5rem)}
+  .envelope-stage .mt-8{margin-top:3.25rem}}
+@media (prefers-reduced-motion:reduce){
+  .envelope.is-open .envelope-flap,.envelope.is-open .flap-front,
+  .envelope.is-open .flap-back,.envelope.is-open .wax-seal,
+  .envelope.is-open .seal-half-l,.envelope.is-open .seal-half-r{animation:none}
+  .envelope.is-open .wax-seal{background:transparent;box-shadow:none}}
+.lite-mode .envelope.is-open .envelope-flap,.lite-mode .envelope.is-open .flap-front,
+.lite-mode .envelope.is-open .flap-back,.lite-mode .envelope.is-open .wax-seal,
+.lite-mode .envelope.is-open .seal-half-l,.lite-mode .envelope.is-open .seal-half-r{animation:none}
+.lite-mode .envelope.is-open .wax-seal{background:transparent;box-shadow:none;opacity:0}
