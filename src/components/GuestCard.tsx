@@ -102,7 +102,7 @@ function formatDateLine(card: ShareCard): string {
     weekday: "long", day: "numeric", month: "long", year: "numeric",
   });
   return card.time
-    ? `${datePart} · ${when.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`
+    ? `${datePart} · ${when.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}`
     : datePart;
 }
 
@@ -251,6 +251,14 @@ export default function GuestCard() {
   const accent = card.accent || palette.accent;
   const dateLine = formatDateLine(card);
   const ics = buildIcs(card);
+  const isBusiness = category === "business";
+  const shareCardLink = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: card.title, url });
+      else await navigator.clipboard.writeText(url);
+    } catch { /* guest cancelled share */ }
+  };
 
   const handleOpen = () => {
     if (open) return;
@@ -541,7 +549,7 @@ export default function GuestCard() {
 
       {showDetails ? (
         <div className="mx-auto mt-14 max-w-3xl space-y-6 pb-4">
-          {countdown ? (
+          {countdown && !isBusiness ? (
             <section className="rounded-3xl border border-sage/25 bg-white/60 p-6 text-center">
               <h2 className="font-serif text-xl text-sage-deep">
                 {countdown.passed ? t.celebrationBegun : t.countingDown}
@@ -552,8 +560,8 @@ export default function GuestCard() {
                     [
                       [t.days, countdown.days],
                       [t.hours, countdown.hours],
-                      [t.minutes, countdown.minutes],
-                      [t.seconds, countdown.seconds],
+                      [lang === "ur" ? t.minutes : "Min", countdown.minutes],
+                      [lang === "ur" ? t.seconds : "Sec", countdown.seconds],
                     ] as const
                   ).map(([label, value]) => (
                     <div key={label} className="w-[3.4rem] min-w-0 rounded-2xl bg-sage-paper/70 px-1 py-3 min-[375px]:w-14 sm:w-16 sm:px-2">
@@ -563,11 +571,10 @@ export default function GuestCard() {
                   ))}
                 </div>
               ) : null}
-              {dateLine ? <p className="mt-3 text-sm text-ink/70">{dateLine}</p> : null}
             </section>
           ) : null}
 
-          {card.story ? (
+          {card.story && !isBusiness ? (
             <section className="rounded-3xl border border-sage/25 bg-white/60 p-6 text-center">
               <h2 className="font-serif text-xl text-sage-deep">{t.ourStory}</h2>
               <p className="mx-auto mt-3 max-w-xl whitespace-pre-line text-sm leading-relaxed text-ink/80">
@@ -576,7 +583,7 @@ export default function GuestCard() {
             </section>
           ) : null}
 
-          {events.length > 0 ? (
+          {events.length > 0 && !isBusiness ? (
             <section className="rounded-3xl border border-sage/25 bg-white/60 p-6">
               <h2 className="text-center font-serif text-xl text-sage-deep">{t.functionsEvents}</h2>
               <ul className="mt-4 space-y-3">
@@ -584,7 +591,7 @@ export default function GuestCard() {
                   <li key={i} className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl bg-sage-paper/50 px-4 py-3">
                     <span className="font-serif text-base text-sage-deep">{event.name}</span>
                     <span className="text-sm text-ink/70">
-                      {[event.date, event.time, event.venue].filter(Boolean).join(" · ")}
+                      {[event.date, event.time ? new Date(`2000-01-01T${event.time}:00`).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true }) : "", event.venue].filter(Boolean).join(" · ")}
                     </span>
                   </li>
                 ))}
@@ -596,7 +603,7 @@ export default function GuestCard() {
             <section className="rounded-3xl border border-gold/40 bg-cream/60 p-6 text-center">
               {card.venue ? (
                 <>
-                  <h2 className="font-serif text-xl text-sage-deep">{t.venue}</h2>
+                  <h2 className="font-serif text-xl text-sage-deep">{isBusiness ? "Visit / Contact" : t.venue}</h2>
                   <p className="mt-2 text-sm text-ink/75">{card.venue}</p>
                 </>
               ) : null}
@@ -611,7 +618,20 @@ export default function GuestCard() {
                     {t.openMaps}
                   </a>
                 ) : null}
-                {ics ? (
+                {isBusiness ? (
+                  <>
+                    <button type="button" onClick={shareCardLink}
+                      className="rounded-full border border-sage-deep/40 px-5 py-2.5 text-sm font-semibold text-sage-deep transition hover:bg-sage-paper">
+                      Share this card
+                    </button>
+                    <a href={`https://wa.me/?text=${encodeURIComponent(`${card.title} — ${typeof window !== "undefined" ? window.location.href : ""}`)}`}
+                      target="_blank" rel="noreferrer"
+                      className="rounded-full border border-sage-deep/40 px-5 py-2.5 text-sm font-semibold text-sage-deep transition hover:bg-sage-paper">
+                      WhatsApp
+                    </a>
+                  </>
+                ) : null}
+                {ics && !isBusiness ? (
                   <button
                     type="button"
                     onClick={downloadIcs}
@@ -624,6 +644,7 @@ export default function GuestCard() {
             </section>
           ) : null}
 
+          {!isBusiness ? (
           <section className="rounded-3xl border border-gold/40 bg-white/60 p-6">
             <h2 className="text-center font-serif text-xl text-sage-deep">{t.rsvpTitle}</h2>
             <p className="mx-auto mt-2 max-w-xl text-center text-xs leading-relaxed text-ink/70">
@@ -667,6 +688,7 @@ export default function GuestCard() {
               ) : null}
             </div>
           </section>
+          ) : null}
         </div>
       ) : null}
     </div>

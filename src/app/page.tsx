@@ -13,11 +13,11 @@ const TEMPLATES = [
 ];
 
 const CATEGORIES = [
-  { id: "moving", motif: "botanical" as MotifId, colors: ["#b98a2f","#55663f","#7d8f69","#e7ead9"], name: "Moving Cards", badge: "3D Moving", note: "Sealed envelope, seal cracks, flap peels, card opens like real — with music." },
-  { id: "static", motif: "ornate" as MotifId, colors: ["#d9b45b","#063d2e","#0a6b4f","#07382a"], name: "Static Cards", badge: "Static", note: "Elegant flat printable-style cards with ornate borders, shown directly." },
-  { id: "simple", motif: "simple-arch" as MotifId, colors: ["#c6a15b","#0b4d33","#178a5b","#dff2e4"], name: "Simple Invitation Cards", badge: "Simple Invitation", note: "Clean, fast WhatsApp invitation: date, venue, map, countdown, RSVP." },
-  { id: "photo", motif: "photo-arch" as MotifId, colors: ["#b98a2f","#7a4453","#b07a8a","#f3e3e6"], name: "Photo Cards", badge: "Photo", note: "Your photo fills the card in a full-bleed hero design." },
-  { id: "business", motif: "business-center" as MotifId, colors: ["#e0a899","#232022","#453a3e","#282224"], name: "Business & Logo Cards", badge: "Business", note: "Professional logo, services and contact card for shops and brands." },
+  { id: "moving", motif: "botanical" as MotifId, colors: ["#b98a2f","#55663f","#7d8f69","#e7ead9"], name: "Moving Cards", badge: "3D Moving", note: "Sealed envelope, seal cracks, flap peels, card opens like real — with music.", mark: "Tap to open" },
+  { id: "static", motif: "ornate" as MotifId, colors: ["#d9b45b","#063d2e","#0a6b4f","#07382a"], name: "Static Cards", badge: "Static", note: "Elegant flat printable-style cards with ornate borders, shown directly.", mark: "Print ready" },
+  { id: "simple", motif: "simple-arch" as MotifId, colors: ["#c6a15b","#0b4d33","#178a5b","#dff2e4"], name: "Simple Invitation Cards", badge: "Simple Invitation", note: "Clean, fast WhatsApp invitation: date, venue, map, countdown, RSVP.", mark: "WhatsApp ready" },
+  { id: "photo", motif: "photo-arch" as MotifId, colors: ["#b98a2f","#7a4453","#b07a8a","#f3e3e6"], name: "Photo Cards", badge: "Photo", note: "Your photo fills the card in a full-bleed hero design.", mark: "Your photo here" },
+  { id: "business", motif: "business-center" as MotifId, colors: ["#e0a899","#232022","#453a3e","#282224"], name: "Business & Logo Cards", badge: "Business", note: "Professional logo, services and contact card for shops and brands.", mark: "Logo + contact" },
 ];
 
 const FEATURES = [
@@ -115,8 +115,9 @@ export default function Home() {
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {CATEGORIES.map((c) => (
               <article key={c.id} className="category-home-card rounded-3xl border border-gold/30 bg-ivory p-6 pt-7 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                <div className="category-mini" style={{ background: `linear-gradient(160deg, ${c.colors[2]}, ${c.colors[1]})` }} aria-hidden>
-                  <MotifArt motif={c.motif} accent={c.colors[0]} deep={c.colors[1]} mid={c.colors[2]} soft={c.colors[3]} />
+                <div className={`category-mini category-mini-${c.id}`} style={{ background: `linear-gradient(160deg, ${c.colors[2]}, ${c.colors[1]})` }} aria-hidden>
+                  <MotifArt motif={c.motif} accent={c.colors[0]} deep={c.colors[1]} mid={c.colors[2]} soft={c.colors[3]} fit={c.id === "photo" ? "slice" : "meet"} />
+                  <span className="category-mini-mark">{c.mark}</span>
                 </div>
                 <span className={`category-badge category-badge-${c.id}`}>{c.badge}</span>
                 <h3 className="mt-4 font-serif text-xl text-sage-deep">{c.name}</h3>

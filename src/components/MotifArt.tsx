@@ -9,16 +9,17 @@ import type { MotifId } from "@/lib/templates";
  * confetti, photo frames, business marks — not a recolour.
  */
 export default function MotifArt({
-  motif, accent, deep, mid, soft,
+  motif, accent, deep, mid, soft, fit,
 }: {
   motif: MotifId; accent: string; deep: string; mid: string; soft: string;
+  fit?: "meet" | "slice";
 }) {
   const common = {
     viewBox: "0 0 320 190",
     role: "img" as const,
     "aria-hidden": true,
     className: `motif-art motif-${motif}`,
-    preserveAspectRatio: "xMidYMid slice",
+    preserveAspectRatio: `xMidYMid ${fit ?? (motif.startsWith("photo-") || motif === "business-split" ? "slice" : "meet")}`,
   };
   const stars = (
     <g fill={accent}>
@@ -94,16 +95,38 @@ export default function MotifArt({
       })}
     </g>
   );
-  const photoScene = (variant:string) => (
-    <g>
-      <rect width="320" height="190" fill={soft}/>
-      <circle cx="252" cy="42" r="24" fill={accent} opacity="0.85"/>
-      <path d="M0 150 L84 74 L150 128 L214 62 L320 142 V190 H0Z" fill={mid} opacity="0.75"/>
-      <path d="M0 172 L110 104 L196 156 L262 108 L320 150 V190 H0Z" fill={deep}/>
-      {variant!=="frame" && <g fill="#fff8e6"><circle cx="128" cy="96" r="17"/><path d="M104 150 q24 -38 48 0Z"/><circle cx="178" cy="92" r="15"/><path d="M156 150 q22 -34 44 0Z"/></g>}
-      {variant==="frame" && <g><rect x="92" y="22" width="136" height="146" rx="8" fill="#fffdf4" stroke={accent} strokeWidth="5"/><rect x="106" y="36" width="108" height="92" fill={mid}/><circle cx="140" cy="66" r="13" fill={accent}/><path d="M106 128 L150 82 L184 112 L202 94 L214 128Z" fill={deep}/><path d="M128 150 h64" stroke={accent} strokeWidth="4" strokeLinecap="round"/></g>}
-    </g>
-  );
+  const photoScene = (variant:string) => {
+    if (variant === "story") return (
+      <g>
+        <rect width="320" height="190" fill="#fff1d6"/>
+        <path d="M0 0 h320 v118 q-80 34 -160 10 q-80 -24 -160 6Z" fill={mid}/>
+        {Array.from({length:9},(_,i)=>(<path key={i} d={`M${i*40} 6 q20 26 40 0 l-20 30Z`} fill={["#f06423","#0e9594","#f2c063","#d64570"][i%4]}/>))}
+        {confetti}
+        <g><rect x="104" y="128" width="112" height="42" rx="8" fill="#fff8e6"/><rect x="118" y="102" width="84" height="34" rx="8" fill="#d64570"/><path d="M118 110 q14 14 28 0 q14 14 28 0 q14 14 28 0" fill="none" stroke="#fff8e6" strokeWidth="5"/><g stroke={accent} strokeWidth="3" strokeLinecap="round"><path d="M138 102 v-20M160 102 v-24M182 102 v-20"/></g><g fill="#f2c063"><ellipse cx="138" cy="76" rx="5" ry="8"/><ellipse cx="160" cy="72" rx="5" ry="8"/><ellipse cx="182" cy="76" rx="5" ry="8"/></g></g>
+        <circle cx="58" cy="128" r="20" fill="#5b8def"/><circle cx="264" cy="122" r="24" fill="#0e9594"/>
+      </g>);
+    if (variant === "frame") return (
+      <g>
+        <rect width="320" height="190" fill={deep}/>
+        {stars}
+        <path d="M52 190 V92 a108 78 0 0 1 216 0 V190Z" fill={soft}/>
+        <path d="M70 190 V100 a90 64 0 0 1 180 0 V190Z" fill={mid}/>
+        {crescent(160,74,0.62)}
+        <path d="M70 190 v-28 q30 -26 52 -4 q10 -30 38 -30 q26 0 36 24 q28 -20 54 2 V190Z" fill={deep}/>
+        <g fill="#ffe9a8"><rect x="112" y="152" width="10" height="18" rx="5"/><rect x="155" y="146" width="10" height="18" rx="5"/><rect x="198" y="152" width="10" height="18" rx="5"/></g>
+        {lantern(42,104,0.52)}{lantern(282,104,0.52)}
+      </g>);
+    return (
+      <g>
+        <rect width="320" height="190" fill="#f7e3d3"/>
+        <circle cx="160" cy="76" r="38" fill={accent} opacity="0.9"/>
+        <path d="M0 138 q70 -42 128 -12 q58 28 104 2 q48 -26 88 4 V190 H0Z" fill={mid}/>
+        <path d="M0 164 q90 -34 170 -8 q82 26 150 -4 V190 H0Z" fill={deep}/>
+        <g fill="#fff8e6"><circle cx="136" cy="104" r="15"/><path d="M112 162 q10 -44 30 -44 q18 0 22 44Z"/><circle cx="184" cy="102" r="14"/><path d="M160 162 q6 -42 26 -42 q20 0 28 42Z"/></g>
+        <path d="M146 128 q14 12 28 0" fill="none" stroke={accent} strokeWidth="4" strokeLinecap="round"/>
+        {leaves(18,1)}{leaves(302,-1)}
+      </g>);
+  };
 
   switch (motif) {
     case "botanical":
@@ -121,9 +144,9 @@ export default function MotifArt({
     case "mehndi":
       return <svg {...common}><rect x="10" y="10" width="300" height="170" fill="none" stroke={accent} strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round"/>{paisley(82,92,accent,-14)}{paisley(160,82,"#fff3d6",8,1.12)}{paisley(240,94,accent,16)}<g fill={accent}>{[42,92,142,192,242,282].map(x=><circle key={x} cx={x} cy="168" r="3.5"/>)}</g></svg>;
     case "pearl":
-      return <svg {...common}><path d="M42 176 V92 a118 82 0 0 1 236 0 V176" fill="none" stroke={mid} strokeWidth="2.5"/><g>{Array.from({length:15},(_,i)=>{const a=Math.PI*(i/14);return <circle key={i} cx={160+112*Math.cos(a)} cy={104-76*Math.sin(a)} r={i%2?5:7} fill="#fffdf2" stroke={accent} strokeWidth="1.6"/>;})}</g>{leaves(30,1)}{leaves(290,-1)}<circle cx="160" cy="118" r="17" fill="#fffdf2" stroke={accent} strokeWidth="2.5"/><circle cx="154" cy="111" r="5" fill="#ffffff"/></svg>;
+      return <svg {...common}><path d="M36 168 q124 30 248 0" fill="none" stroke={mid} strokeWidth="3"/><g>{Array.from({length:13},(_,i)=>{const a=Math.PI*(i/12);return <circle key={i} cx={160+118*Math.cos(a)} cy={116-82*Math.sin(a)} r={i%2?6:8.5} fill="#fffdf2" stroke={accent} strokeWidth="1.8"/>;})}</g><g>{Array.from({length:9},(_,i)=>(<circle key={i} cx={72+i*22} cy={168+Math.sin(i/8*Math.PI)*10} r="6" fill="#fffdf2" stroke={accent} strokeWidth="1.6"/>))}</g><path d="M104 132 a58 48 0 0 1 112 0 q-14 22 -56 22 q-42 0 -56 -22Z" fill={soft} stroke={mid} strokeWidth="3"/><path d="M160 86 v62 M126 96 q10 28 6 52 M194 96 q-10 28 -6 52" fill="none" stroke={mid} strokeWidth="2.4"/><circle cx="160" cy="122" r="21" fill="#fffdf2" stroke={accent} strokeWidth="3"/><circle cx="152" cy="114" r="6" fill="#ffffff"/><path d="M52 62 q10 -14 24 -8 M268 62 q-10 -14 -24 -8" fill="none" stroke={accent} strokeWidth="3" strokeLinecap="round"/></svg>;
     case "ornate":
-      return <svg {...common}><g fill="none" stroke={accent} strokeWidth="3"><path d="M160 16 q28 34 0 62 q-28 -28 0 -62Z"/><path d="M96 44 q40 8 48 42 q-38 -4 -48 -42Z"/><path d="M224 44 q-40 8 -48 42 q38 -4 48 -42Z"/></g><circle cx="160" cy="96" r="15" fill={accent}/>{leaves(58,1)}{leaves(262,-1)}<path d="M70 172 h180" stroke={accent} strokeWidth="2.5"/></svg>;
+      return <svg {...common}><g fill="none" stroke={accent} strokeWidth="2.6" strokeLinecap="round"><path d="M160 12 q30 36 0 66 q-30 -30 0 -66Z"/><path d="M160 28 q16 20 0 36 q-16 -16 0 -36Z"/><path d="M88 42 q44 6 54 44 q-42 -2 -54 -44Z"/><path d="M232 42 q-44 6 -54 44 q42 -2 54 -44Z"/><path d="M54 104 q34 -28 66 -8 q-30 24 -66 8Z"/><path d="M266 104 q-34 -28 -66 -8 q30 24 66 8Z"/><path d="M96 142 q64 26 128 0"/><path d="M116 156 q44 16 88 0"/></g><circle cx="160" cy="96" r="13" fill={accent}/><circle cx="160" cy="96" r="6" fill="#fff8e6"/><g fill={accent}>{[70,105,140,180,215,250].map(x=><circle key={x} cx={x} cy="172" r="3.2"/>)}</g></svg>;
     case "minimal":
       return <svg {...common}><path d="M70 96 h180" stroke={accent} strokeWidth="2"/><path d="M160 58 q20 24 0 44 q-20 -20 0 -44Z" fill="none" stroke={accent} strokeWidth="2.5"/><circle cx="160" cy="124" r="4" fill={accent}/><path d="M104 140 h112" stroke={accent} strokeWidth="1.5" opacity="0.7"/></svg>;
     case "eid-crescent":
@@ -133,7 +156,7 @@ export default function MotifArt({
     case "simple-stripe":
       return <svg {...common}><g>{[0,1,2,3,4].map(i=><rect key={i} x={i*68-20} y="-30" width="34" height="260" fill={i%2?mid:accent} opacity={i%2?0.75:0.55} transform="rotate(18 160 95)"/>)}</g><circle cx="160" cy="94" r="46" fill="#fffdf4" stroke={accent} strokeWidth="3"/><path d="M132 112 l28 -44 28 44 M143 94 h34" fill="none" stroke={deep} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/></svg>;
     case "simple-confetti":
-      return <svg {...common}>{confetti}{balloon(66,62,"#d64570",0.88)}{balloon(258,56,"#0e9594",0.92)}<path d="M104 150 q56 -26 112 0" fill="none" stroke={accent} strokeWidth="4" strokeLinecap="round"/></svg>;
+      return <svg {...common}>{confetti}<ellipse cx="160" cy="172" rx="92" ry="10" fill={soft}/><rect x="82" y="126" width="156" height="42" rx="10" fill="#d64570"/><rect x="102" y="92" width="116" height="40" rx="10" fill="#fff8e6"/><path d="M102 102 q16 16 32 0 q16 16 32 0 q16 16 32 0 q10 10 20 2" fill="none" stroke="#f06423" strokeWidth="6"/><g stroke={deep} strokeWidth="3.5" strokeLinecap="round"><path d="M128 92 v-24M160 92 v-30M192 92 v-24"/></g><g fill="#f2c063"><ellipse cx="128" cy="60" rx="6" ry="10"/><ellipse cx="160" cy="54" rx="6" ry="10"/><ellipse cx="192" cy="60" rx="6" ry="10"/></g><path d="M62 150 q-18 -22 0 -40 M258 150 q18 -22 0 -40" fill="none" stroke="#0e9594" strokeWidth="4" strokeLinecap="round"/></svg>;
     case "photo-arch":
       return <svg {...common}><defs><clipPath id="cg-photo-arch"><path d="M58 190 V84 a102 78 0 0 1 204 0 V190Z"/></clipPath></defs><g clipPath="url(#cg-photo-arch)">{photoScene("arch")}</g><path d="M58 190 V84 a102 78 0 0 1 204 0 V190" fill="none" stroke={accent} strokeWidth="5"/></svg>;
     case "photo-story":
@@ -141,11 +164,11 @@ export default function MotifArt({
     case "photo-frame":
       return <svg {...common}>{stars}{photoScene("frame")}{crescent(52,52,0.48)}{lantern(276,92,0.58)}</svg>;
     case "business-center":
-      return <svg {...common}><circle cx="160" cy="88" r="58" fill={deep} stroke={accent} strokeWidth="4"/><circle cx="160" cy="88" r="46" fill="none" stroke={accent} strokeWidth="1.8"/><path d="M126 118 l34 -58 34 58 M138 96 h44" fill="none" stroke={accent} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/><path d="M58 168 h204" stroke={accent} strokeWidth="3"/></svg>;
+      return <svg {...common}><path d="M160 18 l62 62 -62 62 -62 -62Z" fill={deep} stroke={accent} strokeWidth="4"/><path d="M160 36 l44 44 -44 44 -44 -44Z" fill="none" stroke={accent} strokeWidth="2"/><path d="M160 52 l24 28 -24 28 -24 -28Z" fill={accent}/><path d="M52 168 h216" stroke={accent} strokeWidth="3"/><path d="M96 180 h128" stroke={accent} strokeWidth="2" opacity="0.65"/></svg>;
     case "business-split":
       return <svg {...common}><rect width="128" height="190" fill={deep}/><circle cx="64" cy="82" r="38" fill="none" stroke={accent} strokeWidth="3.5"/><path d="M42 104 l22 -42 22 42 M50 88 h28" fill="none" stroke="#fff8e6" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/><g stroke={mid} strokeWidth="7" strokeLinecap="round"><path d="M156 56 h118"/><path d="M156 92 h92"/><path d="M156 128 h108"/></g><g fill={accent}><circle cx="142" cy="56" r="5"/><circle cx="142" cy="92" r="5"/><circle cx="142" cy="128" r="5"/></g></svg>;
     case "business-menu":
-      return <svg {...common}><rect x="34" y="16" width="252" height="158" fill="none" stroke={accent} strokeWidth="3"/><rect x="46" y="28" width="228" height="134" fill="none" stroke={accent} strokeWidth="1.5"/>{lantern(160,86,0.82)}<path d="M76 152 h168" stroke={accent} strokeWidth="2.5"/></svg>;
+      return <svg {...common}><rect x="30" y="14" width="260" height="162" fill="none" stroke={accent} strokeWidth="3"/><rect x="42" y="26" width="236" height="138" fill="none" stroke={accent} strokeWidth="1.5"/><path d="M92 118 a68 52 0 0 1 136 0Z" fill={accent}/><path d="M108 118 a52 38 0 0 1 104 0" fill="none" stroke="#fff8e6" strokeWidth="3" opacity="0.75"/><circle cx="160" cy="60" r="7" fill={accent}/><path d="M76 130 h168" stroke={accent} strokeWidth="5" strokeLinecap="round"/><g stroke={accent} strokeWidth="3" strokeLinecap="round" opacity="0.8"><path d="M104 150 h112M122 162 h76"/></g></svg>;
     default:
       return <svg {...common}>{leaves(60,1)}{leaves(260,-1)}</svg>;
   }

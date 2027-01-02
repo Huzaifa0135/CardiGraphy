@@ -2839,3 +2839,44 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
   .photo-hero-cta{font-size:.6rem;bottom:2.1rem}
   .category-mini{height:7.6rem}
 }
+
+/* =====================================================================
+   CATEGORIES V3 (2027-01-03): motif distinction, monogram contrast,
+   ornate fit, countdown labels, photo pill, business guest, no fade.
+   Opening v18 untouched.
+   ===================================================================== */
+/* First paint: non-moving guest card appears instantly, no washed fade */
+.guest-category{animation:none}
+/* Ornate/static: content sizes the card — no clipped borders, no empty gap */
+.card-preview.card-portrait{aspect-ratio:auto}
+.category-static .static-frame{justify-content:flex-start;padding:1.2rem 1.7rem 1.5rem}
+.static-footer{margin-top:.6rem}
+.static-ornate .corner{width:2.7rem;height:2.7rem;opacity:1}
+.static-ornate .corner-tl{border-top-width:3px;border-left-width:3px;border-top-left-radius:14px}
+.static-ornate .corner-tr{border-top-width:3px;border-right-width:3px;border-top-right-radius:14px}
+.static-ornate .corner-bl{border-bottom-width:3px;border-left-width:3px;border-bottom-left-radius:14px}
+.static-ornate .corner-br{border-bottom-width:3px;border-right-width:3px;border-bottom-right-radius:14px}
+.static-ornate .corner::after{content:"";position:absolute;width:.55rem;height:.55rem;transform:rotate(45deg);background:currentColor}
+.static-ornate .corner-tl::after{top:.45rem;left:.45rem}
+.static-ornate .corner-tr::after{top:.45rem;right:.45rem}
+.static-ornate .corner-bl::after{bottom:.45rem;left:.45rem}
+.static-ornate .corner-br::after{bottom:.45rem;right:.45rem}
+/* Simple guest: motif complete (meet-fit), richer header finish */
+.simple-art{height:9.6rem;border-radius:22px 22px 0 0}
+.simple-simple-confetti .simple-art{height:9.6rem}
+.simple-simple-stripe .simple-art{height:8.6rem}
+/* Photo placeholder pill: inside hero, clear of arch/panel edge */
+.photo-hero-cta{bottom:3.4rem;max-width:86%;white-space:normal;text-align:center;line-height:1.35}
+.photo-arch .photo-overlap{padding-top:1.5rem}
+/* Home tiles: each category visually distinct */
+.category-mini-mark{position:absolute;left:.8rem;bottom:.7rem;z-index:3;background:rgba(20,24,16,.68);color:#fff8e6;font-family:Inter,system-ui,sans-serif;font-size:.62rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:.34rem .65rem;border-radius:999px;backdrop-filter:blur(3px)}
+.category-mini-moving::after{content:"";position:absolute;inset:0 0 auto;height:46%;background:linear-gradient(180deg,rgba(255,248,230,.34),transparent);clip-path:polygon(0 0,100% 0,50% 100%)}
+.category-mini-static{box-shadow:inset 0 0 0 2px rgba(217,180,91,.9),inset 0 0 0 7px rgba(7,56,42,.55),inset 0 0 0 9px rgba(217,180,91,.65),0 14px 28px -18px rgba(47,51,36,.65)}
+.category-mini-simple::after{content:"";position:absolute;right:.9rem;top:.9rem;width:34%;height:52%;border-radius:10px;background:repeating-linear-gradient(180deg,rgba(255,253,242,.95) 0 7px,transparent 7px 17px);opacity:.9}
+.category-mini-photo::after{content:"";position:absolute;inset:.65rem;border:2px dashed rgba(255,248,230,.9);border-radius:12px}
+.category-mini-business::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.55rem;background:rgba(20,24,16,.72);border-top:2px solid rgba(224,168,153,.85)}
+.category-mini-business .category-mini-mark{bottom:.28rem;background:transparent;backdrop-filter:none}
+@media (max-width:480px){
+  .simple-art{height:8.4rem}
+  .photo-hero-cta{bottom:3rem}
+}
