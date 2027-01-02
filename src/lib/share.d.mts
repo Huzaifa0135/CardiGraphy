@@ -22,6 +22,7 @@ export interface ShareCard {
   paletteName: string;
   accent: string;
   musicChoice: string;
+  motif: string;
 }
 
 export interface CardEvent {
@@ -35,6 +36,7 @@ export const SHARE_VERSION: number;
 export const OPENING_IDS: string[];
 export const LAYOUT_IDS: string[];
 export const CATEGORY_IDS: string[];
+export const MOTIF_IDS: string[];
 export function shareableCard(draft: Partial<CardDraft>): ShareCard;
 export function encodeCard(draft: Partial<CardDraft>): string;
 export function decodeCard(encoded: string | null | undefined): ShareCard | null;

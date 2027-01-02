@@ -106,6 +106,21 @@ export const PALETTES: Palette[] = [
     deep: "#6e2410", mid: "#b44a22", soft: "#f6ddc8",
     accent: "#f2c063", paper: "#7a2c14", dark: true, ink: "#fdf0dd",
   },
+  {
+    name: "Ivory Gold",
+    deep: "#5c4a1f", mid: "#a8894a", soft: "#f3ead2",
+    accent: "#b98a2f", paper: "#fffdf4", ink: "#4a3d22",
+  },
+  {
+    name: "Bright Celebration",
+    deep: "#b4234d", mid: "#f06423", soft: "#ffe9c9",
+    accent: "#0e9594", paper: "#fffaf0", ink: "#5c1a2e",
+  },
+  {
+    name: "Emerald Ivory",
+    deep: "#0b4d33", mid: "#178a5b", soft: "#dff2e4",
+    accent: "#c6a15b", paper: "#fffdf2", ink: "#123d2a",
+  },
 ];
 
 export const FONTS = [
@@ -174,6 +189,17 @@ export function categoryById(id: string | undefined) {
   return CATEGORIES.find((c) => c.id === normalizeCategory(id)) ?? CATEGORIES[0];
 }
 
+export const MOTIFS = [
+  "botanical","crescent","balloons","lantern","rose","crest","mehndi","pearl",
+  "ornate","minimal","eid-crescent","simple-arch","simple-stripe","simple-confetti",
+  "photo-arch","photo-story","photo-frame","business-center","business-split","business-menu",
+] as const;
+export type MotifId = (typeof MOTIFS)[number];
+export function normalizeMotif(value: string | undefined, templateId?: string): MotifId {
+  const byTemplate = TEMPLATES.find((t) => t.id === templateId)?.motif;
+  return ((MOTIFS as readonly string[]).includes(value ?? "") ? value : byTemplate ?? "botanical") as MotifId;
+}
+
 export interface CardTemplate {
   id: string;
   name: string;
@@ -182,6 +208,7 @@ export interface CardTemplate {
   scene: (typeof SCENES)[number];
   palette: Palette;
   category: CategoryId;
+  motif: MotifId;
   opening?: OpeningId;
   layout?: LayoutId;
   defaults: {
@@ -189,6 +216,8 @@ export interface CardTemplate {
     subtitle: string;
     wording: string;
     venue: string;
+    date: string;
+    time: string;
   };
 }
 
@@ -199,6 +228,7 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Wedding",
     note: "Sealed envelope, arch scene, petals and soft music.",
     category: "moving",
+    motif: "botanical",
     scene: "Botanical arch",
     palette: PALETTES[0],
     defaults: {
@@ -207,6 +237,8 @@ export const TEMPLATES: CardTemplate[] = [
       wording:
         "Request the honour of your presence as they begin their new life together.",
       venue: "Rose Garden Hall, Bhakkar",
+      date: "2027-02-14",
+      time: "19:00",
     },
   },
   {
@@ -215,8 +247,9 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Wedding",
     note: "Deep navy and gold arch with a light sweep opening.",
     category: "moving",
+    motif: "crescent",
     scene: "Petals & light",
-    palette: PALETTES[2],
+    palette: PALETTES[6],
     opening: "royal-doors",
     layout: "royal-frame",
     defaults: {
@@ -225,6 +258,8 @@ export const TEMPLATES: CardTemplate[] = [
       wording:
         "With the blessings of Allah, we invite you to witness our Nikkah.",
       venue: "Pearl Continental Hall",
+      date: "2027-02-20",
+      time: "18:30",
     },
   },
   {
@@ -233,8 +268,9 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Birthday",
     note: "Balloons lift the card open with a happy tune.",
     category: "moving",
+    motif: "balloons",
     scene: "Balloon rise",
-    palette: PALETTES[1],
+    palette: PALETTES[13],
     opening: "balloon-rise",
     layout: "minimal-modern",
     defaults: {
@@ -242,6 +278,8 @@ export const TEMPLATES: CardTemplate[] = [
       subtitle: "Birthday celebration",
       wording: "Join us for cake, games and lots of laughter.",
       venue: "Home garden, Model Town",
+      date: "2027-03-06",
+      time: "16:00",
     },
   },
   {
@@ -250,8 +288,9 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Eid",
     note: "Lantern glow opening with Urdu and English wording.",
     category: "moving",
+    motif: "lantern",
     scene: "Golden lanterns",
-    palette: PALETTES[0],
+    palette: PALETTES[9],
     opening: "lantern-glow",
     layout: "arch",
     defaults: {
@@ -259,7 +298,9 @@ export const TEMPLATES: CardTemplate[] = [
       subtitle: "With love from our family",
       wording:
         "May Allah bless you and your family with health, peace and happiness.",
-      venue: "",
+      venue: "Family home, Bhakkar",
+      date: "2027-03-20",
+      time: "19:30",
     },
   },
   {
@@ -268,6 +309,7 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Greeting",
     note: "A folded letter that unfolds like real paper.",
     category: "moving",
+    motif: "rose",
     scene: "Rose letter",
     palette: PALETTES[1],
     opening: "rose-unfold",
@@ -277,7 +319,9 @@ export const TEMPLATES: CardTemplate[] = [
       subtitle: "For being there",
       wording:
         "Some people make the world special just by being in it. Thank you.",
-      venue: "",
+      venue: "Rose Garden Hall, Bhakkar",
+      date: "2027-02-28",
+      time: "17:00",
     },
   },
   {
@@ -286,8 +330,9 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Business / Logo",
     note: "Your logo, QR opening the card link, clean motion.",
     category: "moving",
+    motif: "crest",
     scene: "Monogram seal",
-    palette: PALETTES[4],
+    palette: PALETTES[10],
     opening: "arch-reveal",
     layout: "minimal-modern",
     defaults: {
@@ -295,6 +340,8 @@ export const TEMPLATES: CardTemplate[] = [
       subtitle: "Quality you can trust",
       wording: "Tap to see our services, location and contact details.",
       venue: "Main Bazaar Road",
+      date: "2027-03-01",
+      time: "10:00",
     },
   },
   {
@@ -303,8 +350,9 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Mehndi",
     note: "Colourful garden scene for Mehndi and Dholki nights.",
     category: "moving",
+    motif: "mehndi",
     scene: "Mehndi garden",
-    palette: PALETTES[3],
+    palette: PALETTES[11],
     opening: "arch-reveal",
     layout: "photo-hero",
     defaults: {
@@ -312,6 +360,8 @@ export const TEMPLATES: CardTemplate[] = [
       subtitle: "Dholki & Mehndi night",
       wording: "Colours, dholki songs and henna — come ready to celebrate!",
       venue: "Family home lawn",
+      date: "2027-02-12",
+      time: "18:00",
     },
   },
   {
@@ -320,6 +370,7 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Wedding",
     note: "Calm teal arch, pearl light, elegant serif wording.",
     category: "moving",
+    motif: "pearl",
     scene: "Botanical arch",
     palette: PALETTES[4],
     opening: "royal-doors",
@@ -329,6 +380,8 @@ export const TEMPLATES: CardTemplate[] = [
       subtitle: "Walima reception",
       wording: "We would be honoured by your presence at our Walima.",
       venue: "Crystal Marquee",
+      date: "2027-02-21",
+      time: "19:00",
     },
   },
   {
@@ -337,10 +390,11 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Wedding",
     note: "Static portrait card with layered gold borders and corner ornaments.",
     category: "static",
+    motif: "ornate",
     scene: "Botanical arch",
     palette: PALETTES[5],
     layout: "ornate-portrait",
-    defaults: { title: "Ayesha & Bilal", subtitle: "Wedding Invitation", wording: "Together with their families, request the honour of your presence.", venue: "Rose Garden Hall, Bhakkar" },
+    defaults: { title: "Ayesha & Bilal", subtitle: "Wedding Invitation", wording: "Together with their families, request the honour of your presence.", venue: "Rose Garden Hall, Bhakkar", date: "2027-02-14", time: "19:00" },
   },
   {
     id: "ivory-minimal-serif",
@@ -348,10 +402,11 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Greeting",
     note: "Quiet static ivory card, fine rules and elegant serif type.",
     category: "static",
+    motif: "minimal",
     scene: "Rose letter",
-    palette: PALETTES[1],
+    palette: PALETTES[12],
     layout: "minimal-serif",
-    defaults: { title: "With Gratitude", subtitle: "A note of thanks", wording: "For your love, duas and presence on our special day — thank you.", venue: "" },
+    defaults: { title: "With Gratitude", subtitle: "A note of thanks", wording: "For your love, duas and presence on our special day — thank you.", venue: "Rose Garden Hall, Bhakkar", date: "2027-02-28", time: "17:00" },
   },
   {
     id: "midnight-static-eid",
@@ -359,10 +414,11 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Eid",
     note: "Rich sapphire static Eid card with ornate frame, no animation.",
     category: "static",
+    motif: "eid-crescent",
     scene: "Golden lanterns",
     palette: PALETTES[6],
     layout: "ornate-portrait",
-    defaults: { title: "Eid Mubarak", subtitle: "With love from our family", wording: "May Allah bless you with health, peace and happiness.", venue: "" },
+    defaults: { title: "Eid Mubarak", subtitle: "With love from our family", wording: "May Allah bless you with health, peace and happiness.", venue: "Family home, Bhakkar", date: "2027-03-20", time: "19:30" },
   },
   {
     id: "simple-nikkah-invite",
@@ -370,10 +426,11 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Wedding",
     note: "Clean invitation page: names, date, venue, map and RSVP — fast on WhatsApp.",
     category: "simple",
+    motif: "simple-arch",
     scene: "Botanical arch",
-    palette: PALETTES[0],
+    palette: PALETTES[14],
     layout: "simple-list",
-    defaults: { title: "Fatima & Usman", subtitle: "Nikkah Ceremony", wording: "With the blessings of Allah, we invite you to our Nikkah.", venue: "Pearl Continental Hall" },
+    defaults: { title: "Fatima & Usman", subtitle: "Nikkah Ceremony", wording: "With the blessings of Allah, we invite you to our Nikkah.", venue: "Pearl Continental Hall", date: "2027-02-20", time: "18:30" },
   },
   {
     id: "simple-walima-invite",
@@ -381,10 +438,11 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Wedding",
     note: "Minimal teal invitation with clear details list and countdown.",
     category: "simple",
+    motif: "simple-stripe",
     scene: "Petals & light",
     palette: PALETTES[4],
     layout: "simple-list",
-    defaults: { title: "Hira & Ahmed", subtitle: "Walima Reception", wording: "We would be honoured by your presence at our Walima.", venue: "Crystal Marquee" },
+    defaults: { title: "Hira & Ahmed", subtitle: "Walima Reception", wording: "We would be honoured by your presence at our Walima.", venue: "Crystal Marquee", date: "2027-02-21", time: "19:00" },
   },
   {
     id: "simple-birthday-invite",
@@ -392,10 +450,11 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Birthday",
     note: "Bright, simple birthday invitation guests can read in seconds.",
     category: "simple",
+    motif: "simple-confetti",
     scene: "Balloon rise",
-    palette: PALETTES[3],
+    palette: PALETTES[13],
     layout: "simple-list",
-    defaults: { title: "Zainab turns 10!", subtitle: "Birthday Celebration", wording: "Join us for cake, games and lots of laughter.", venue: "Home garden, Model Town" },
+    defaults: { title: "Zainab turns 10!", subtitle: "Birthday Celebration", wording: "Join us for cake, games and lots of laughter.", venue: "Home garden, Model Town", date: "2027-03-06", time: "16:00" },
   },
   {
     id: "photo-wedding-hero",
@@ -403,10 +462,11 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Wedding",
     note: "Couple photo fills the top, names overlap in an elegant panel.",
     category: "photo",
+    motif: "photo-arch",
     scene: "Botanical arch",
     palette: PALETTES[1],
     layout: "photo-full",
-    defaults: { title: "Ayesha & Bilal", subtitle: "Our Wedding Day", wording: "Two hearts, one beautiful beginning. Join us to celebrate.", venue: "Rose Garden Hall, Bhakkar" },
+    defaults: { title: "Ayesha & Bilal", subtitle: "Our Wedding Day", wording: "Two hearts, one beautiful beginning. Join us to celebrate.", venue: "Rose Garden Hall, Bhakkar", date: "2027-02-14", time: "19:00" },
   },
   {
     id: "photo-birthday-story",
@@ -414,10 +474,11 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Birthday",
     note: "Full-bleed photo birthday card with bold celebration panel.",
     category: "photo",
+    motif: "photo-story",
     scene: "Balloon rise",
     palette: PALETTES[11],
     layout: "photo-full",
-    defaults: { title: "Happy Birthday Zainab!", subtitle: "A day to celebrate", wording: "Cake, colours and everyone she loves — come join the party.", venue: "Home garden, Model Town" },
+    defaults: { title: "Happy Birthday Zainab!", subtitle: "A day to celebrate", wording: "Cake, colours and everyone she loves — come join the party.", venue: "Home garden, Model Town", date: "2027-03-06", time: "16:00" },
   },
   {
     id: "photo-eid-family",
@@ -425,10 +486,11 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Eid",
     note: "Family photo hero with jewel-teal Eid greeting panel.",
     category: "photo",
+    motif: "photo-frame",
     scene: "Golden lanterns",
     palette: PALETTES[9],
     layout: "photo-full",
-    defaults: { title: "Eid Mubarak", subtitle: "From our family to yours", wording: "Wishing you a blessed Eid filled with love and laughter.", venue: "" },
+    defaults: { title: "Eid Mubarak", subtitle: "From our family to yours", wording: "Wishing you a blessed Eid filled with love and laughter.", venue: "Family home, Bhakkar", date: "2027-03-20", time: "19:30" },
   },
   {
     id: "business-logo-pro",
@@ -436,10 +498,11 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Business / Logo",
     note: "Charcoal and rose-gold business card: logo band, services, contact strip.",
     category: "business",
+    motif: "business-center",
     scene: "Monogram seal",
     palette: PALETTES[10],
     layout: "business-split",
-    defaults: { title: "Your Business Name", subtitle: "Quality you can trust", wording: "Our services, location and contact details — all in one link.", venue: "Main Bazaar Road" },
+    defaults: { title: "Your Business Name", subtitle: "Quality you can trust", wording: "Our services, location and contact details — all in one link.", venue: "Main Bazaar Road", date: "2027-03-01", time: "10:00" },
   },
   {
     id: "business-salon-clinic",
@@ -447,10 +510,11 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Business / Logo",
     note: "Clean split business card for salons, clinics and institutes.",
     category: "business",
+    motif: "business-split",
     scene: "Monogram seal",
     palette: PALETTES[4],
     layout: "business-split",
-    defaults: { title: "Glow Salon & Clinic", subtitle: "Beauty · Care · Confidence", wording: "Book your visit, see our services and find us on the map.", venue: "Main Bazaar Road, Bhakkar" },
+    defaults: { title: "Glow Salon & Clinic", subtitle: "Beauty · Care · Confidence", wording: "Book your visit, see our services and find us on the map.", venue: "Main Bazaar Road, Bhakkar", date: "2027-03-02", time: "11:00" },
   },
   {
     id: "business-restaurant-gold",
@@ -458,10 +522,11 @@ export const TEMPLATES: CardTemplate[] = [
     type: "Business / Logo",
     note: "Rich maroon and gold restaurant card with menu-style wording.",
     category: "business",
+    motif: "business-menu",
     scene: "Golden lanterns",
     palette: PALETTES[7],
     layout: "business-split",
-    defaults: { title: "Royal Dastarkhwan", subtitle: "Taste of tradition", wording: "Family dining, BBQ and desi specials. Visit us or order today.", venue: "College Road, Bhakkar" },
+    defaults: { title: "Royal Dastarkhwan", subtitle: "Taste of tradition", wording: "Family dining, BBQ and desi specials. Visit us or order today.", venue: "College Road, Bhakkar", date: "2027-03-03", time: "19:00" },
   },
 ];
 
@@ -528,6 +593,7 @@ export interface CardDraft {
   /** one function per line: Name | date | time | venue (Day 3) */
   events: string;
   scene: string;
+  motif: MotifId;
   opening: OpeningId;
   layout: LayoutId;
   font: string;
@@ -552,21 +618,22 @@ export function draftFromTemplate(template: CardTemplate): CardDraft {
     title: template.defaults.title,
     subtitle: template.defaults.subtitle,
     wording: template.defaults.wording,
-    date: "",
-    time: "",
+    date: template.defaults.date,
+    time: template.defaults.time,
     venue: template.defaults.venue,
     guest: "Dear Guest",
     guestName: "",
     story: "",
     events: "",
     scene: template.scene,
+    motif: template.motif,
     opening: template.opening ?? "classic-envelope",
     layout: template.layout ?? "arch",
     font: FONTS[0].value,
     paletteName: template.palette.name,
     accent: template.palette.accent,
     photo: "",
-    musicChoice: "soft-piano",
+    musicChoice: template.category === "moving" ? "soft-piano" : "",
     musicFileName: "",
     updatedAt: Date.now(),
   };

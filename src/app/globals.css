@@ -2778,3 +2778,64 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
 .layout-simple-list{border-radius:22px}
 .layout-photo-full{border-radius:26px}
 .layout-business-split{border-radius:18px;text-align:left}
+
+/* =====================================================================
+   CATEGORIES V2 (2027-01-03): distinct motif artwork + compositions,
+   portrait static, contrast, photo/business fixes, home mini previews.
+   Opening v18 untouched.
+   ===================================================================== */
+.motif-art{display:block;width:100%;height:100%}
+.moving-art{height:9.5rem;margin:-.4rem -1.5rem .4rem;overflow:hidden}
+.moving-crescent .moving-art,.moving-lantern .moving-art{height:10.5rem}
+.moving-balloons .moving-art{height:10rem}
+.moving-rose .moving-art{height:9rem}
+.moving-crest .moving-art,.moving-mehndi .moving-art{height:10rem}
+.arch-content.moving-botanical{padding-top:1.2rem}
+.arch-content.moving-crescent,.arch-content.moving-lantern{padding-top:.6rem}
+.card-preview[data-dark="true"] p,.card-preview[data-dark="true"] h3{text-shadow:none}
+.card-preview .card-text-wrap{overflow-wrap:break-word;word-break:normal;hyphens:none}
+.business-title{overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance}
+/* Static portrait: true portrait aspect, balanced fill, no empty lower half */
+.card-preview.card-portrait{aspect-ratio:3/4.05;display:flex;flex-direction:column}
+.card-preview.card-portrait .static-frame{flex:1}
+.category-static .static-frame{margin:.65rem;padding:1.1rem 1.6rem 1.4rem;border:1px solid rgba(217,180,91,.75);outline:1px solid rgba(217,180,91,.45);outline-offset:5px;border-radius:6px;min-height:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.static-art{width:100%;height:8.2rem;overflow:hidden;margin-bottom:.2rem}
+.static-minimal .static-art{height:6.2rem}
+.static-eid-crescent .static-art{height:9rem}
+.static-footer{margin-top:auto;padding-top:1rem;width:100%}
+.layout-minimal-serif .static-frame{outline:none}
+/* Simple: distinct art headers */
+.simple-art{height:8.6rem;overflow:hidden}
+.simple-simple-stripe .simple-art{height:7.4rem}
+.simple-simple-confetti .simple-art{height:9rem}
+.simple-details dd{overflow-wrap:break-word;word-break:normal}
+/* Photo: art sells the photo area; panel below band, no text overlap */
+.photo-hero-band{min-height:15rem;display:block}
+.photo-story .photo-hero-band{min-height:17rem}
+.photo-frame .photo-hero-band{min-height:15.5rem}
+.photo-hero-art{position:absolute;inset:0}
+.photo-hero-art .motif-art{width:100%;height:100%}
+.photo-hero-cta{position:absolute;left:50%;bottom:2.4rem;transform:translateX(-50%);z-index:3;white-space:nowrap;background:rgba(20,24,16,.62);color:#fff8e6;border:1.5px dashed rgba(255,248,230,.85);border-radius:999px;padding:.5rem 1rem;font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;backdrop-filter:blur(3px)}
+.photo-overlap{margin:-1.5rem 1rem 1rem;padding-top:1.3rem;position:relative;z-index:4}
+.photo-arch .photo-overlap{border-radius:999px 999px 20px 20px;padding-inline:2rem}
+.photo-story .photo-overlap{margin-inline:0;border-radius:24px 24px 0 0}
+.photo-frame .photo-overlap{margin:-2.2rem 1.6rem 1.2rem;border:2px solid rgba(232,201,122,.75)}
+/* Business distinct */
+.business-art{height:8.8rem;overflow:hidden}
+.business-art-split{height:7.2rem;opacity:.96}
+.business-center-body .business-art{height:9.4rem;margin:-.6rem -1.5rem 0}
+.business-menu-frame{border:2px solid;border-radius:12px;padding:1rem 1.1rem 1.3rem;outline:1px solid rgba(217,180,91,.5);outline-offset:5px}
+.business-menu-body .business-art{height:8.4rem}
+/* Home category tiles mini previews: no empty gap */
+.category-mini{height:9rem;border-radius:18px;overflow:hidden;margin-bottom:1rem;position:relative;box-shadow:inset 0 0 0 1px rgba(185,138,47,.45),0 14px 28px -18px rgba(47,51,36,.65)}
+.category-mini .motif-art{width:100%;height:100%}
+.category-home-card{display:flex;flex-direction:column}
+.category-home-card .category-cta{margin-top:auto;padding-top:1rem}
+@media (max-width:480px){
+  .moving-art{height:8.2rem}
+  .static-art{height:7rem}
+  .simple-art{height:7.4rem}
+  .photo-hero-band{min-height:13rem}
+  .photo-hero-cta{font-size:.6rem;bottom:2.1rem}
+  .category-mini{height:7.6rem}
+}

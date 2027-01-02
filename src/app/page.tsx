@@ -1,5 +1,7 @@
 import Link from "next/link";
 import EnvelopeHero from "@/components/EnvelopeHero";
+import MotifArt from "@/components/MotifArt";
+import type { MotifId } from "@/lib/templates";
 
 const TEMPLATES = [
   { name: "Botanical Arch 3D", type: "Wedding", note: "Sealed envelope, arch scene, petals and soft music." },
@@ -11,11 +13,11 @@ const TEMPLATES = [
 ];
 
 const CATEGORIES = [
-  { id: "moving", name: "Moving Cards", badge: "3D Moving", note: "Sealed envelope, seal cracks, flap peels, card opens like real — with music." },
-  { id: "static", name: "Static Cards", badge: "Static", note: "Elegant flat printable-style cards with ornate borders, shown directly." },
-  { id: "simple", name: "Simple Invitation Cards", badge: "Simple Invitation", note: "Clean, fast WhatsApp invitation: date, venue, map, countdown, RSVP." },
-  { id: "photo", name: "Photo Cards", badge: "Photo", note: "Your photo fills the card in a full-bleed hero design." },
-  { id: "business", name: "Business & Logo Cards", badge: "Business", note: "Professional logo, services and contact card for shops and brands." },
+  { id: "moving", motif: "botanical" as MotifId, colors: ["#b98a2f","#55663f","#7d8f69","#e7ead9"], name: "Moving Cards", badge: "3D Moving", note: "Sealed envelope, seal cracks, flap peels, card opens like real — with music." },
+  { id: "static", motif: "ornate" as MotifId, colors: ["#d9b45b","#063d2e","#0a6b4f","#07382a"], name: "Static Cards", badge: "Static", note: "Elegant flat printable-style cards with ornate borders, shown directly." },
+  { id: "simple", motif: "simple-arch" as MotifId, colors: ["#c6a15b","#0b4d33","#178a5b","#dff2e4"], name: "Simple Invitation Cards", badge: "Simple Invitation", note: "Clean, fast WhatsApp invitation: date, venue, map, countdown, RSVP." },
+  { id: "photo", motif: "photo-arch" as MotifId, colors: ["#b98a2f","#7a4453","#b07a8a","#f3e3e6"], name: "Photo Cards", badge: "Photo", note: "Your photo fills the card in a full-bleed hero design." },
+  { id: "business", motif: "business-center" as MotifId, colors: ["#e0a899","#232022","#453a3e","#282224"], name: "Business & Logo Cards", badge: "Business", note: "Professional logo, services and contact card for shops and brands." },
 ];
 
 const FEATURES = [
@@ -113,19 +115,27 @@ export default function Home() {
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {CATEGORIES.map((c) => (
               <article key={c.id} className="category-home-card rounded-3xl border border-gold/30 bg-ivory p-6 pt-7 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                <div className="category-mini" style={{ background: `linear-gradient(160deg, ${c.colors[2]}, ${c.colors[1]})` }} aria-hidden>
+                  <MotifArt motif={c.motif} accent={c.colors[0]} deep={c.colors[1]} mid={c.colors[2]} soft={c.colors[3]} />
+                </div>
                 <span className={`category-badge category-badge-${c.id}`}>{c.badge}</span>
                 <h3 className="mt-4 font-serif text-xl text-sage-deep">{c.name}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink/70">{c.note}</p>
-                <Link href={`/templates?category=${c.id}`} className="mt-4 inline-block rounded-full bg-sage-deep px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-sage">
-                  Browse {c.name}
-                </Link>
+                <p className="category-cta">
+                  <Link href={`/templates?category=${c.id}`} className="inline-block rounded-full bg-sage-deep px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-sage">
+                    Browse {c.name}
+                  </Link>
+                </p>
               </article>
             ))}
             <article className="category-home-card rounded-3xl border border-gold/30 bg-sage-deep p-6 pt-7 text-ivory shadow-sm">
+              <div className="category-mini" style={{ background: "linear-gradient(160deg,#0b5e66,#04333a)" }} aria-hidden>
+                <MotifArt motif="lantern" accent="#e8c97a" deep="#04333a" mid="#0b5e66" soft="#cfe8e6" />
+              </div>
               <span className="category-badge category-badge-moving">20 Templates</span>
               <h3 className="mt-4 font-serif text-xl">All categories, one studio</h3>
               <p className="mt-2 text-sm leading-relaxed text-ivory/85">Edit words, colours, layouts and music, then share one guest link on WhatsApp.</p>
-              <Link href="/templates" className="mt-4 inline-block rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-gold-light">Browse all templates</Link>
+              <p className="category-cta"><Link href="/templates" className="inline-block rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-gold-light">Browse all templates</Link></p>
             </article>
           </div>
         </div>
