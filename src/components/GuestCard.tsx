@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BUILT_IN_TUNES, TEMPLATES, draftFromTemplate, normalizeLayout, normalizeOpening, paletteByName } from "@/lib/templates";
+import CardPreview from "@/components/CardPreview";
+import { BUILT_IN_TUNES, TEMPLATES, categoryById, draftFromTemplate, normalizeCategory, normalizeLayout, normalizeOpening, paletteByName, type CardDraft } from "@/lib/templates";
 import {
   buildIcs,
   countdownParts,
@@ -167,12 +168,13 @@ export default function GuestCard() {
     }
   }, []);
 
+  const isMoving = !card || normalizeCategory(card.category) === "moving";
   useEffect(() => {
-    if (!open) return;
+    if (!open && isMoving) return;
     setNow(new Date());
     const t = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(t);
-  }, [open]);
+  }, [open, isMoving]);
 
   const events = useMemo(() => parseEvents(card?.events ?? ""), [card]);
   const countdown = useMemo(
@@ -243,6 +245,8 @@ export default function GuestCard() {
     );
   }
 
+  const category = normalizeCategory(card.category);
+  const showDetails = open || category !== "moving";
   const palette = paletteByName(card.paletteName);
   const accent = card.accent || palette.accent;
   const dateLine = formatDateLine(card);
@@ -313,6 +317,57 @@ export default function GuestCard() {
         </button>
       </div>
 
+      {category !== "moving" ? (
+        <div className="guest-category mx-auto max-w-2xl text-center">
+          <span className={`category-badge category-badge-${category}`}>{categoryById(category).badge}</span>
+          <p className="mt-3 font-serif text-lg italic text-sage-deep">
+            {card.guestName ? t.forGuest(card.guestName) : card.guest || t.dearGuest}
+          </p>
+          <div className="mt-5">
+            <CardPreview
+              wide
+              draft={{
+                ...draftFromTemplate(TEMPLATES[0]),
+                templateId: card.templateId,
+                category,
+                type: (card.type || "Greeting") as CardDraft["type"],
+                title: card.title,
+                subtitle: card.subtitle,
+                wording: card.wording,
+                date: card.date,
+                time: card.time,
+                venue: card.venue,
+                guest: card.guest,
+                guestName: card.guestName,
+                story: card.story,
+                events: card.events,
+                scene: card.scene,
+                opening: normalizeOpening(card.opening),
+                layout: normalizeLayout(card.layout),
+                font: card.font,
+                paletteName: card.paletteName,
+                accent: card.accent,
+                photo: "",
+                musicChoice: card.musicChoice,
+              }}
+            />
+          </div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <button type="button" aria-pressed={music.playing}
+              onClick={() => (music.playing ? music.stop() : music.start())}
+              className="rounded-full bg-sage-deep px-5 py-2 text-sm font-semibold text-ivory transition hover:bg-sage">
+              {music.playing ? t.muteMusic : t.playMusic}
+            </button>
+            {card.venue ? (
+              <a href={mapsUrl(card.venue)} target="_blank" rel="noreferrer"
+                className="rounded-full border border-sage-deep/40 px-5 py-2 text-sm font-semibold text-sage-deep transition hover:bg-sage-paper">
+                {t.openMaps}
+              </a>
+            ) : null}
+          </div>
+          <p className="mt-3 text-xs text-ink/70">{categoryById(category).note}</p>
+        </div>
+      ) : (
       <div className="envelope-stage">
         <div
           key={runId}
@@ -486,8 +541,9 @@ export default function GuestCard() {
           )}
         </div>
       </div>
+      )}
 
-      {open ? (
+      {showDetails ? (
         <div className="mx-auto mt-14 max-w-3xl space-y-6 pb-4">
           {countdown ? (
             <section className="rounded-3xl border border-sage/25 bg-white/60 p-6 text-center">

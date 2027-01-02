@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-const v11 = css.slice(css.indexOf("OPENING V11"));
+const v11 = css.slice(css.indexOf("OPENING V11"), css.indexOf("CARD CATEGORIES"));
 test("v11 closed seal is one solid disc, halves only after tap", () => {
   assert.ok(v11.includes(".seal-half{opacity:0;visibility:hidden}"));
   assert.ok(v11.includes("background:radial-gradient(circle at 34% 26%"));

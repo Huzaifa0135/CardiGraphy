@@ -114,7 +114,7 @@ test("performance guards: QR debounced, countdown only while open, object URLs r
   assert.ok((studio.match(/revokeObjectURL\(musicUrl\)/g) ?? []).length >= 4);
   assert.match(studio, /revokeObjectURL\(musicUrlRef\.current\)/);
   const guest = read("src/components/GuestCard.tsx");
-  assert.match(guest, /if \(!open\) return;\n    setNow\(new Date\(\)\);/);
+  assert.match(guest, /if \(!open && isMoving\) return;\n    setNow\(new Date\(\)\);/);
   // New guest link resets previous card state.
   assert.match(guest, /setTilt\(\{ x: 0, y: 0 \}\);\n      music\.stop\(\);/);
 });

@@ -10,6 +10,14 @@ const TEMPLATES = [
   { name: "Mehndi Garden", type: "Mehndi", note: "Colourful garden scene for Mehndi and Dholki nights." },
 ];
 
+const CATEGORIES = [
+  { id: "moving", name: "Moving Cards", badge: "3D Moving", note: "Sealed envelope, seal cracks, flap peels, card opens like real — with music." },
+  { id: "static", name: "Static Cards", badge: "Static", note: "Elegant flat printable-style cards with ornate borders, shown directly." },
+  { id: "simple", name: "Simple Invitation Cards", badge: "Simple Invitation", note: "Clean, fast WhatsApp invitation: date, venue, map, countdown, RSVP." },
+  { id: "photo", name: "Photo Cards", badge: "Photo", note: "Your photo fills the card in a full-bleed hero design." },
+  { id: "business", name: "Business & Logo Cards", badge: "Business", note: "Professional logo, services and contact card for shops and brands." },
+];
+
 const FEATURES = [
   {
     title: "Studio editor",
@@ -93,13 +101,43 @@ export default function Home() {
         </div>
       </section>
 
+      <section id="categories" className="py-16">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-5">
+          <h2 className="text-center font-serif text-[clamp(1.45rem,5.5vw,1.875rem)] leading-tight text-sage-deep">
+            Card categories for every need
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-center text-sm text-ink/70">
+            Moving cards are our 3D signature. Now also choose static cards,
+            simple invitations, photo cards and business cards.
+          </p>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {CATEGORIES.map((c) => (
+              <article key={c.id} className="category-home-card rounded-3xl border border-gold/30 bg-ivory p-6 pt-7 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                <span className={`category-badge category-badge-${c.id}`}>{c.badge}</span>
+                <h3 className="mt-4 font-serif text-xl text-sage-deep">{c.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink/70">{c.note}</p>
+                <Link href={`/templates?category=${c.id}`} className="mt-4 inline-block rounded-full bg-sage-deep px-5 py-2.5 text-sm font-semibold text-ivory transition hover:bg-sage">
+                  Browse {c.name}
+                </Link>
+              </article>
+            ))}
+            <article className="category-home-card rounded-3xl border border-gold/30 bg-sage-deep p-6 pt-7 text-ivory shadow-sm">
+              <span className="category-badge category-badge-moving">20 Templates</span>
+              <h3 className="mt-4 font-serif text-xl">All categories, one studio</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ivory/85">Edit words, colours, layouts and music, then share one guest link on WhatsApp.</p>
+              <Link href="/templates" className="mt-4 inline-block rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-gold-light">Browse all templates</Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section id="templates" className="bg-sage-paper/60 py-16">
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-5">
           <h2 className="text-center font-serif text-[clamp(1.45rem,5.5vw,1.875rem)] leading-tight text-sage-deep">
             Templates for any card type
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-sm text-ink/70">
-            Every template opens with its own animated 3D scene. Pick one,
+            Moving templates open with animated 3D scenes; other categories open directly in rich designs. Pick one,
             make it yours in the studio, and share the link.
           </p>
           <p className="mt-5 text-center">

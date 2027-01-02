@@ -143,6 +143,11 @@ export const LAYOUTS = [
   { id: "minimal-modern", name: "Minimal Modern", note: "Clean left-aligned modern card" },
   { id: "photo-hero", name: "Photo Hero", note: "Big hero band on top" },
   { id: "split", name: "Split Panel", note: "Two-panel colour split" },
+  { id: "ornate-portrait", name: "Ornate Portrait", note: "Layered borders, corner ornaments, portrait card" },
+  { id: "minimal-serif", name: "Minimal Serif", note: "Quiet ivory card, fine rules, elegant type" },
+  { id: "simple-list", name: "Simple List", note: "Clean invitation details in a clear list" },
+  { id: "photo-full", name: "Photo Full-Bleed", note: "Photo fills the top, words overlap below" },
+  { id: "business-split", name: "Business Split", note: "Logo band, services and contact strip" },
 ] as const;
 export type LayoutId = (typeof LAYOUTS)[number]["id"];
 
@@ -153,6 +158,22 @@ export function normalizeLayout(value: string | undefined): LayoutId {
   return (LAYOUTS.find((l) => l.id === value)?.id ?? "arch") as LayoutId;
 }
 
+/** Card categories: moving is the original 3D category, others added 2027-01-03. */
+export const CATEGORIES = [
+  { id: "moving", name: "Moving Cards", badge: "3D Moving", note: "Sealed envelope opens like a real card, with music and petals." },
+  { id: "static", name: "Static Cards", badge: "Static", note: "Elegant flat printable-style card, shown directly — no envelope." },
+  { id: "simple", name: "Simple Invitation Cards", badge: "Simple Invitation", note: "Clean, fast WhatsApp-friendly invitation with clear details." },
+  { id: "photo", name: "Photo Cards", badge: "Photo", note: "Your photo leads the card in a full-bleed hero design." },
+  { id: "business", name: "Business & Logo Cards", badge: "Business", note: "Professional logo, services and contact card for your brand." },
+] as const;
+export type CategoryId = (typeof CATEGORIES)[number]["id"];
+export function normalizeCategory(value: string | undefined): CategoryId {
+  return (CATEGORIES.find((c) => c.id === value)?.id ?? "moving") as CategoryId;
+}
+export function categoryById(id: string | undefined) {
+  return CATEGORIES.find((c) => c.id === normalizeCategory(id)) ?? CATEGORIES[0];
+}
+
 export interface CardTemplate {
   id: string;
   name: string;
@@ -160,6 +181,7 @@ export interface CardTemplate {
   note: string;
   scene: (typeof SCENES)[number];
   palette: Palette;
+  category: CategoryId;
   opening?: OpeningId;
   layout?: LayoutId;
   defaults: {
@@ -176,6 +198,7 @@ export const TEMPLATES: CardTemplate[] = [
     name: "Botanical Arch 3D",
     type: "Wedding",
     note: "Sealed envelope, arch scene, petals and soft music.",
+    category: "moving",
     scene: "Botanical arch",
     palette: PALETTES[0],
     defaults: {
@@ -191,6 +214,7 @@ export const TEMPLATES: CardTemplate[] = [
     name: "Midnight Nikkah",
     type: "Wedding",
     note: "Deep navy and gold arch with a light sweep opening.",
+    category: "moving",
     scene: "Petals & light",
     palette: PALETTES[2],
     opening: "royal-doors",
@@ -208,6 +232,7 @@ export const TEMPLATES: CardTemplate[] = [
     name: "Balloon Rise",
     type: "Birthday",
     note: "Balloons lift the card open with a happy tune.",
+    category: "moving",
     scene: "Balloon rise",
     palette: PALETTES[1],
     opening: "balloon-rise",
@@ -224,6 +249,7 @@ export const TEMPLATES: CardTemplate[] = [
     name: "Golden Lantern",
     type: "Eid",
     note: "Lantern glow opening with Urdu and English wording.",
+    category: "moving",
     scene: "Golden lanterns",
     palette: PALETTES[0],
     opening: "lantern-glow",
@@ -241,6 +267,7 @@ export const TEMPLATES: CardTemplate[] = [
     name: "Rose Letter",
     type: "Greeting",
     note: "A folded letter that unfolds like real paper.",
+    category: "moving",
     scene: "Rose letter",
     palette: PALETTES[1],
     opening: "rose-unfold",
@@ -258,6 +285,7 @@ export const TEMPLATES: CardTemplate[] = [
     name: "Monogram Card",
     type: "Business / Logo",
     note: "Your logo, QR opening the card link, clean motion.",
+    category: "moving",
     scene: "Monogram seal",
     palette: PALETTES[4],
     opening: "arch-reveal",
@@ -274,6 +302,7 @@ export const TEMPLATES: CardTemplate[] = [
     name: "Mehndi Garden",
     type: "Mehndi",
     note: "Colourful garden scene for Mehndi and Dholki nights.",
+    category: "moving",
     scene: "Mehndi garden",
     palette: PALETTES[3],
     opening: "arch-reveal",
@@ -290,6 +319,7 @@ export const TEMPLATES: CardTemplate[] = [
     name: "Teal Pearl Walima",
     type: "Wedding",
     note: "Calm teal arch, pearl light, elegant serif wording.",
+    category: "moving",
     scene: "Botanical arch",
     palette: PALETTES[4],
     opening: "royal-doors",
@@ -300,6 +330,138 @@ export const TEMPLATES: CardTemplate[] = [
       wording: "We would be honoured by your presence at our Walima.",
       venue: "Crystal Marquee",
     },
+  },
+  {
+    id: "royal-ornate-portrait",
+    name: "Royal Ornate Portrait",
+    type: "Wedding",
+    note: "Static portrait card with layered gold borders and corner ornaments.",
+    category: "static",
+    scene: "Botanical arch",
+    palette: PALETTES[5],
+    layout: "ornate-portrait",
+    defaults: { title: "Ayesha & Bilal", subtitle: "Wedding Invitation", wording: "Together with their families, request the honour of your presence.", venue: "Rose Garden Hall, Bhakkar" },
+  },
+  {
+    id: "ivory-minimal-serif",
+    name: "Ivory Minimal Serif",
+    type: "Greeting",
+    note: "Quiet static ivory card, fine rules and elegant serif type.",
+    category: "static",
+    scene: "Rose letter",
+    palette: PALETTES[1],
+    layout: "minimal-serif",
+    defaults: { title: "With Gratitude", subtitle: "A note of thanks", wording: "For your love, duas and presence on our special day — thank you.", venue: "" },
+  },
+  {
+    id: "midnight-static-eid",
+    name: "Midnight Static Eid",
+    type: "Eid",
+    note: "Rich sapphire static Eid card with ornate frame, no animation.",
+    category: "static",
+    scene: "Golden lanterns",
+    palette: PALETTES[6],
+    layout: "ornate-portrait",
+    defaults: { title: "Eid Mubarak", subtitle: "With love from our family", wording: "May Allah bless you with health, peace and happiness.", venue: "" },
+  },
+  {
+    id: "simple-nikkah-invite",
+    name: "Simple Nikkah Invitation",
+    type: "Wedding",
+    note: "Clean invitation page: names, date, venue, map and RSVP — fast on WhatsApp.",
+    category: "simple",
+    scene: "Botanical arch",
+    palette: PALETTES[0],
+    layout: "simple-list",
+    defaults: { title: "Fatima & Usman", subtitle: "Nikkah Ceremony", wording: "With the blessings of Allah, we invite you to our Nikkah.", venue: "Pearl Continental Hall" },
+  },
+  {
+    id: "simple-walima-invite",
+    name: "Simple Walima Invitation",
+    type: "Wedding",
+    note: "Minimal teal invitation with clear details list and countdown.",
+    category: "simple",
+    scene: "Petals & light",
+    palette: PALETTES[4],
+    layout: "simple-list",
+    defaults: { title: "Hira & Ahmed", subtitle: "Walima Reception", wording: "We would be honoured by your presence at our Walima.", venue: "Crystal Marquee" },
+  },
+  {
+    id: "simple-birthday-invite",
+    name: "Simple Birthday Invitation",
+    type: "Birthday",
+    note: "Bright, simple birthday invitation guests can read in seconds.",
+    category: "simple",
+    scene: "Balloon rise",
+    palette: PALETTES[3],
+    layout: "simple-list",
+    defaults: { title: "Zainab turns 10!", subtitle: "Birthday Celebration", wording: "Join us for cake, games and lots of laughter.", venue: "Home garden, Model Town" },
+  },
+  {
+    id: "photo-wedding-hero",
+    name: "Photo Wedding Hero",
+    type: "Wedding",
+    note: "Couple photo fills the top, names overlap in an elegant panel.",
+    category: "photo",
+    scene: "Botanical arch",
+    palette: PALETTES[1],
+    layout: "photo-full",
+    defaults: { title: "Ayesha & Bilal", subtitle: "Our Wedding Day", wording: "Two hearts, one beautiful beginning. Join us to celebrate.", venue: "Rose Garden Hall, Bhakkar" },
+  },
+  {
+    id: "photo-birthday-story",
+    name: "Photo Birthday Story",
+    type: "Birthday",
+    note: "Full-bleed photo birthday card with bold celebration panel.",
+    category: "photo",
+    scene: "Balloon rise",
+    palette: PALETTES[11],
+    layout: "photo-full",
+    defaults: { title: "Happy Birthday Zainab!", subtitle: "A day to celebrate", wording: "Cake, colours and everyone she loves — come join the party.", venue: "Home garden, Model Town" },
+  },
+  {
+    id: "photo-eid-family",
+    name: "Photo Eid Family",
+    type: "Eid",
+    note: "Family photo hero with jewel-teal Eid greeting panel.",
+    category: "photo",
+    scene: "Golden lanterns",
+    palette: PALETTES[9],
+    layout: "photo-full",
+    defaults: { title: "Eid Mubarak", subtitle: "From our family to yours", wording: "Wishing you a blessed Eid filled with love and laughter.", venue: "" },
+  },
+  {
+    id: "business-logo-pro",
+    name: "Logo Monogram Pro",
+    type: "Business / Logo",
+    note: "Charcoal and rose-gold business card: logo band, services, contact strip.",
+    category: "business",
+    scene: "Monogram seal",
+    palette: PALETTES[10],
+    layout: "business-split",
+    defaults: { title: "Your Business Name", subtitle: "Quality you can trust", wording: "Our services, location and contact details — all in one link.", venue: "Main Bazaar Road" },
+  },
+  {
+    id: "business-salon-clinic",
+    name: "Salon & Clinic Card",
+    type: "Business / Logo",
+    note: "Clean split business card for salons, clinics and institutes.",
+    category: "business",
+    scene: "Monogram seal",
+    palette: PALETTES[4],
+    layout: "business-split",
+    defaults: { title: "Glow Salon & Clinic", subtitle: "Beauty · Care · Confidence", wording: "Book your visit, see our services and find us on the map.", venue: "Main Bazaar Road, Bhakkar" },
+  },
+  {
+    id: "business-restaurant-gold",
+    name: "Restaurant Gold Card",
+    type: "Business / Logo",
+    note: "Rich maroon and gold restaurant card with menu-style wording.",
+    category: "business",
+    scene: "Golden lanterns",
+    palette: PALETTES[7],
+    layout: "business-split",
+    defaults: { title: "Royal Dastarkhwan", subtitle: "Taste of tradition", wording: "Family dining, BBQ and desi specials. Visit us or order today.", venue: "College Road, Bhakkar" },
   },
 ];
 
@@ -350,6 +512,7 @@ export interface CardDraft {
   id: string;
   name: string;
   templateId: string;
+  category: CategoryId;
   type: CardType;
   title: string;
   subtitle: string;
@@ -384,6 +547,7 @@ export function draftFromTemplate(template: CardTemplate): CardDraft {
     id: "",
     name: `${template.name} draft`,
     templateId: template.id,
+    category: template.category,
     type: template.type,
     title: template.defaults.title,
     subtitle: template.defaults.subtitle,

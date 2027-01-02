@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import CardPreview from "@/components/CardPreview";
 import {
   BUILT_IN_TUNES,
+  CATEGORIES,
   DRAFTS_KEY,
   FONTS,
   LAST_DRAFT_KEY,
@@ -14,7 +15,10 @@ import {
   PALETTES,
   SCENES,
   TEMPLATES,
+  categoryById,
   draftFromTemplate,
+  normalizeCategory,
+  normalizeLayout,
   type CardDraft,
 } from "@/lib/templates";
 import { encodeCard } from "@/lib/share.mjs";
@@ -89,7 +93,7 @@ export default function StudioEditor() {
         const raw = window.localStorage.getItem(LAST_DRAFT_KEY);
         if (raw) {
           const restored = JSON.parse(raw) as CardDraft;
-          setDraft({ ...draftFromTemplate(TEMPLATES[0]), ...restored, story: restored.story ?? "", events: restored.events ?? "" });
+          setDraft({ ...draftFromTemplate(TEMPLATES[0]), ...restored, category: normalizeCategory(restored.category), layout: normalizeLayout(restored.layout), story: restored.story ?? "", events: restored.events ?? "" });
           setMessage("Your last draft was restored.");
         }
       } catch {
@@ -359,10 +363,14 @@ export default function StudioEditor() {
               value={draft.templateId}
               onChange={(e) => switchTemplate(e.target.value)}
             >
-              {TEMPLATES.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name} — {t.type}
-                </option>
+              {CATEGORIES.map((c) => (
+                <optgroup key={c.id} label={c.name}>
+                  {TEMPLATES.filter((t) => t.category === c.id).map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name} — {t.type}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
             <p className="mt-2 text-xs text-ink/70">
@@ -495,6 +503,24 @@ export default function StudioEditor() {
           </div>
 
 
+          <p className={`${labelClass} mt-6`}>Card category</p>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Card category">
+            {CATEGORIES.map((c) => (
+              <button key={c.id} type="button" aria-pressed={draft.category === c.id}
+                onClick={() => update({ category: c.id, layout: c.id === "static" ? "ornate-portrait" : c.id === "simple" ? "simple-list" : c.id === "photo" ? "photo-full" : c.id === "business" ? "business-split" : draft.layout })}
+                className={`rounded-2xl border p-3 text-left transition ${draft.category === c.id ? "border-gold bg-cream ring-2 ring-gold/40" : "border-sage/35 bg-white/70 hover:border-gold"}`}>
+                <span className={`category-badge category-badge-${c.id}`}>{c.badge}</span>
+                <span className="mt-2 block text-xs font-bold text-sage-deep">{c.name}</span>
+                <span className="block text-[0.68rem] leading-snug text-ink/75">{c.note}</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-ink/70" aria-live="polite">
+            Selected: {categoryById(draft.category).name}. The preview and guest link use this category structure.
+          </p>
+
+          {draft.category === "moving" ? (
+            <>
           <p className={`${labelClass} mt-6`}>Opening style — how your guest opens it</p>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Opening style">
             {OPENINGS.map((opening) => (
@@ -507,6 +533,14 @@ export default function StudioEditor() {
               </button>
             ))}
           </div>
+
+            </>
+          ) : (
+            <p className="mt-6 rounded-2xl border border-gold/40 bg-cream/70 px-4 py-3 text-sm text-ink/75">
+              Opening styles belong to Moving Cards. {categoryById(draft.category).name} open
+              directly for your guest — no envelope animation — so the opening picker is hidden.
+            </p>
+          )}
 
           <p className={`${labelClass} mt-6`}>Card layout</p>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Card layout">
