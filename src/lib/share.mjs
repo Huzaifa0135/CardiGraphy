@@ -13,16 +13,18 @@ export const SHARE_VERSION = 1;
 const TEXT_FIELDS = [
   "templateId", "category", "type", "title", "subtitle", "wording", "date", "time",
   "venue", "guest", "guestName", "story", "events", "scene", "opening", "layout", "font", "paletteName",
-  "accent", "musicChoice",
+  "accent", "musicChoice", "motif",
 ];
 
 const BUILT_IN_TUNE_IDS = ["soft-piano", "garden-bells", "happy-day"];
 export const OPENING_IDS = ["classic-envelope", "royal-doors", "arch-reveal", "lantern-glow", "balloon-rise", "rose-unfold"];
 export const LAYOUT_IDS = ["arch", "royal-frame", "minimal-modern", "photo-hero", "split", "ornate-portrait", "minimal-serif", "simple-list", "photo-full", "business-split"];
 export const CATEGORY_IDS = ["moving", "static", "simple", "photo", "business"];
+export const MOTIF_IDS = ["botanical","crescent","balloons","lantern","rose","crest","mehndi","pearl","ornate","minimal","eid-crescent","simple-arch","simple-stripe","simple-confetti","photo-arch","photo-story","photo-frame","business-center","business-split","business-menu"];
 /** Old links (no category/opening/layout) default to moving + classic envelope + arch. */
 function normalizeStyle(card) {
   if (!CATEGORY_IDS.includes(card.category)) card.category = "moving";
+  if (!MOTIF_IDS.includes(card.motif)) card.motif = "";
   if (!OPENING_IDS.includes(card.opening)) card.opening = "classic-envelope";
   if (!LAYOUT_IDS.includes(card.layout)) card.layout = "arch";
   return card;
@@ -34,10 +36,11 @@ export function shareableCard(draft) {
   for (const field of TEXT_FIELDS) {
     card[field] = typeof draft?.[field] === "string" ? draft[field] : "";
   }
+  normalizeStyle(card);
   if (!BUILT_IN_TUNE_IDS.includes(card.musicChoice)) {
-    card.musicChoice = "soft-piano";
+    card.musicChoice = card.category === "moving" ? "soft-piano" : "";
   }
-  return normalizeStyle(card);
+  return card;
 }
 
 function bytesToBase64Url(bytes) {
@@ -75,10 +78,11 @@ export function decodeCard(encoded) {
     for (const field of TEXT_FIELDS) {
       card[field] = typeof parsed[field] === "string" ? parsed[field] : "";
     }
+    normalizeStyle(card);
     if (!BUILT_IN_TUNE_IDS.includes(card.musicChoice)) {
-      card.musicChoice = "soft-piano";
+      card.musicChoice = card.category === "moving" ? "soft-piano" : "";
     }
-    return normalizeStyle(card);
+    return card;
   } catch {
     return null;
   }

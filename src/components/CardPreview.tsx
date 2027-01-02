@@ -1,13 +1,35 @@
 "use client";
 
+import MotifArt from "@/components/MotifArt";
 import type { CardDraft } from "@/lib/templates";
-import { categoryById, normalizeCategory, paletteByName } from "@/lib/templates";
+import { categoryById, normalizeCategory, normalizeMotif, paletteByName } from "@/lib/templates";
+
+function formatDateLine(date: string, time: string): string {
+  if (!date) return time || "";
+  const parsed = new Date(`${date}T${time || "12:00"}:00`);
+  if (Number.isNaN(parsed.getTime())) return [date, time].filter(Boolean).join(" · ");
+  const datePart = parsed.toLocaleDateString("en-GB", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric",
+  });
+  return time
+    ? `${datePart} · ${parsed.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" })}`
+    : datePart;
+}
+
+function initialsOf(title: string): string {
+  const parts = title.split(/\s*(?:&|\band\b)\s*/i).map((p) => p.trim()).filter(Boolean);
+  if (parts.length >= 2) return `${parts[0][0].toUpperCase()} & ${parts[1][0].toUpperCase()}`;
+  const words = title.trim().split(/\s+/).filter(Boolean);
+  if (words.length >= 2 && !/^(happy|eid|thank|with|mehndi|your|glow|royal)/i.test(words[0])) {
+    return `${words[0][0].toUpperCase()}${words[1][0].toUpperCase()}`;
+  }
+  return (words[0]?.[0] ?? "C").toUpperCase();
+}
 
 /**
- * Rich category-aware card preview.
- * moving = arch 3D card; static = ornate/minimal portrait;
- * simple = clean details list; photo = full-bleed hero;
- * business = logo band + contact strip.
+ * Rich category-aware card preview (v2): every template has its own
+ * motif artwork + composition. Preview modal, studio, grid and guest
+ * all render this same component, so colours/layout/orientation match.
  */
 export default function CardPreview({
   draft,
@@ -19,9 +41,14 @@ export default function CardPreview({
   const palette = paletteByName(draft.paletteName);
   const accent = draft.accent || palette.accent;
   const category = normalizeCategory(draft.category);
-  const dateLine = [draft.date, draft.time].filter(Boolean).join(" · ");
-  const ink = palette.dark ? palette.ink : palette.deep;
-  const initial = (draft.title.trim()[0] ?? "C").toUpperCase();
+  const motif = normalizeMotif(draft.motif, draft.templateId);
+  const dateLine = formatDateLine(draft.date, draft.time);
+  const ink = palette.ink ?? (palette.dark ? "#f4ecd9" : palette.deep);
+  const initials = initialsOf(draft.title || "CardiGraphy");
+  const guestLine = draft.guestName ? `For ${draft.guestName}` : draft.guest || "Dear Guest";
+  const isPortrait = motif === "ornate" || motif === "eid-crescent" ||
+    (category === "static" && draft.layout === "ornate-portrait");
+  const art = <MotifArt motif={motif} accent={accent} deep={palette.deep} mid={palette.mid} soft={palette.soft} />;
 
   function handlePointer(e: React.PointerEvent<HTMLDivElement>) {
     if (category !== "moving") return;
@@ -43,18 +70,19 @@ export default function CardPreview({
   }
 
   const paperBg = palette.dark
-    ? `radial-gradient(90% 55% at 50% 6%, ${palette.mid} 0%, transparent 65%), linear-gradient(170deg, ${palette.mid} 0%, ${palette.paper} 55%, ${palette.deep} 100%)`
-    : `radial-gradient(90% 55% at 50% 6%, ${palette.soft} 0%, transparent 65%), linear-gradient(180deg, #fffdf4 0%, ${palette.paper} 55%, ${palette.soft} 100%)`;
+    ? `radial-gradient(95% 50% at 50% 0%, ${palette.mid} 0%, transparent 62%), linear-gradient(172deg, ${palette.mid} 0%, ${palette.paper} 52%, ${palette.deep} 100%)`
+    : `radial-gradient(95% 50% at 50% 0%, ${palette.soft} 0%, transparent 62%), linear-gradient(180deg, #fffdf4 0%, ${palette.paper} 55%, ${palette.soft} 100%)`;
 
   const radius =
-    category === "static" ? "10px"
+    category === "static" ? "12px"
     : category === "simple" ? "22px"
     : category === "photo" ? "26px"
     : category === "business" ? "18px"
+    : motif === "crest" || motif === "mehndi" ? "20px"
+    : motif === "rose" ? "16px 16px 20px 20px"
     : draft.layout === "royal-frame" ? "18px"
     : draft.layout === "minimal-modern" ? "26px"
     : draft.layout === "split" ? "20px"
-    : draft.layout === "photo-hero" ? "28px 28px 20px 20px"
     : wide ? "220px 220px 22px 22px" : "999px 999px 20px 20px";
 
   const ornament = (
@@ -63,151 +91,202 @@ export default function CardPreview({
     </div>
   );
 
-  const monogram = (size = "h-16 w-16 text-2xl") => (
-    <div aria-hidden className={`mx-auto grid ${size} place-items-center rounded-full font-serif`}
-      style={{ background: `radial-gradient(circle at 35% 30%, ${accent}cc, ${accent} 60%, ${palette.deep})`, color: "#fff8e6", boxShadow: `inset 0 0 0 3px ${palette.paper}88, 0 10px 22px -10px rgba(47,51,36,.6)` }}>
-      {initial}
+  const monogram = (size = "h-16 w-16 text-xl") => (
+    <div aria-hidden className={`mx-auto grid ${size} shrink-0 place-items-center rounded-full font-serif font-semibold`}
+      style={{ background: `radial-gradient(circle at 35% 30%, ${accent}dd, ${accent} 58%, ${palette.deep})`, color: "#fff8e6", boxShadow: `inset 0 0 0 3px rgba(255,248,230,.5), 0 10px 22px -10px rgba(20,24,16,.65)` }}>
+      {initials}
     </div>
+  );
+
+  const photoCircle = draft.photo ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={draft.photo} alt={`Photo on the card for ${draft.title || "the occasion"}`} width={112} height={112} loading="lazy" decoding="async" className="mx-auto h-24 w-24 shrink-0 rounded-full object-cover" style={{ boxShadow: `0 0 0 3px ${palette.paper}, 0 0 0 5px ${accent}` }} />
+  ) : null;
+
+  const eyebrow = (text: string) => (
+    <p className="card-eyebrow font-bold uppercase" style={{ color: palette.dark ? accent : palette.deep, fontFamily: "Inter, system-ui, sans-serif" }}>{text}</p>
+  );
+  const wording = (
+    <p className="card-text-wrap mx-auto max-w-sm text-[0.95rem] leading-relaxed" style={{ color: ink, opacity: 0.96 }}>{draft.wording}</p>
+  );
+  const whenWhere = (
+    <>
+      {dateLine ? <p className="mt-4 text-base font-bold tracking-wide" style={{ color: ink }}>{dateLine}</p> : null}
+      {draft.venue ? <p className="card-text-wrap mt-1 text-sm font-medium" style={{ color: ink, opacity: 0.88 }}>{draft.venue}</p> : null}
+    </>
   );
 
   let body: React.ReactNode;
 
   if (category === "static") {
     body = (
-      <div className="static-frame relative px-7 pb-9 pt-9">
+      <div className={`static-frame static-${motif} relative`}>
         <span aria-hidden className="corner corner-tl" style={{ borderColor: accent }} />
         <span aria-hidden className="corner corner-tr" style={{ borderColor: accent }} />
         <span aria-hidden className="corner corner-bl" style={{ borderColor: accent }} />
         <span aria-hidden className="corner corner-br" style={{ borderColor: accent }} />
-        <p className="card-eyebrow font-semibold uppercase" style={{ color: accent, fontFamily: "Inter, system-ui, sans-serif" }}>{draft.subtitle || draft.type}</p>
-        <div className="mt-5">{draft.photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={draft.photo} alt={`Photo on the card for ${draft.title || "the occasion"}`} width={112} height={112} loading="lazy" decoding="async" className="mx-auto h-24 w-24 rounded-full object-cover" style={{ boxShadow: `0 0 0 3px ${palette.paper}, 0 0 0 5px ${accent}` }} />
-        ) : monogram()}</div>
-        <p className="card-text-wrap mt-5 text-sm italic" style={{ color: ink }}>{draft.guest || "Dear Guest"}</p>
-        <h3 className="card-text-wrap mt-2 text-[1.9rem] font-semibold leading-tight" style={{ color: ink }}>{draft.title || "Your names here"}</h3>
+        <div className="static-art">{art}</div>
+        {eyebrow(draft.subtitle || draft.type)}
+        <div className="mt-3">{photoCircle ?? monogram(isPortrait ? "h-[4.5rem] w-[4.5rem] text-2xl" : "h-14 w-14 text-lg")}</div>
+        <p className="card-text-wrap mt-3 text-sm italic" style={{ color: ink, opacity: 0.92 }}>{guestLine}</p>
+        <h3 className="card-text-wrap mt-1 text-[1.95rem] font-semibold leading-tight" style={{ color: ink }}>{draft.title || "Your names here"}</h3>
         {ornament}
-        <p className="card-text-wrap mx-auto max-w-sm text-sm leading-relaxed" style={{ color: palette.dark ? palette.ink : undefined, opacity: palette.dark ? 0.9 : undefined }}>{draft.wording}</p>
-        {dateLine ? <p className="mt-5 text-base font-semibold tracking-wide" style={{ color: ink }}>{dateLine}</p> : null}
-        {draft.venue ? <p className="card-text-wrap mt-1 text-sm" style={{ color: ink, opacity: 0.8 }}>{draft.venue}</p> : null}
-        <p className="mt-6 text-[0.62rem] uppercase tracking-[0.3em]" style={{ fontFamily: "Inter, system-ui, sans-serif", color: accent }}>Static Card · CardiGraphy</p>
+        {wording}
+        <div className="static-footer">
+          {whenWhere}
+          <p className="mt-4 text-[0.62rem] font-bold uppercase tracking-[0.3em]" style={{ fontFamily: "Inter, system-ui, sans-serif", color: palette.dark ? accent : palette.deep }}>Static Card · CardiGraphy</p>
+        </div>
       </div>
     );
   } else if (category === "simple") {
     body = (
-      <div className="px-6 pb-7 pt-7 text-left">
-        <div className="flex items-center justify-between gap-3">
-          <p className="card-eyebrow font-semibold uppercase" style={{ color: accent, fontFamily: "Inter, system-ui, sans-serif" }}>{draft.type} Invitation</p>
-          <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full font-serif text-lg" style={{ background: palette.deep, color: "#fff8e6" }}>{initial}</span>
-        </div>
-        <h3 className="card-text-wrap mt-3 text-3xl font-semibold leading-tight" style={{ color: ink }}>{draft.title || "Your names here"}</h3>
-        {draft.subtitle ? <p className="card-text-wrap mt-1 text-base italic" style={{ color: ink, opacity: 0.85 }}>{draft.subtitle}</p> : null}
-        <p className="card-text-wrap mt-3 text-sm leading-relaxed" style={{ color: palette.dark ? palette.ink : undefined, opacity: palette.dark ? 0.9 : undefined }}>{draft.wording}</p>
-        <dl className="simple-details mt-5" style={{ borderColor: `${accent}66` }}>
-          {dateLine ? (<div><dt style={{ color: accent }}>When</dt><dd style={{ color: ink }}>{dateLine}</dd></div>) : null}
-          {draft.venue ? (<div><dt style={{ color: accent }}>Where</dt><dd style={{ color: ink }}>{draft.venue}</dd></div>) : null}
-          <div><dt style={{ color: accent }}>Guest</dt><dd style={{ color: ink }}>{draft.guestName || draft.guest || "Dear Guest"}</dd></div>
-        </dl>
-        <div className="mt-5 flex flex-wrap gap-2" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>
-          <span className="rounded-full px-4 py-2 text-xs font-bold" style={{ background: palette.deep, color: "#fff8e6" }}>Open in Maps</span>
-          <span className="rounded-full border px-4 py-2 text-xs font-bold" style={{ borderColor: accent, color: ink }}>RSVP</span>
-          <span className="rounded-full border px-4 py-2 text-xs font-bold" style={{ borderColor: `${accent}88`, color: ink }}>Add to Calendar</span>
+      <div className={`simple-body simple-${motif}`}>
+        <div className="simple-art">{art}</div>
+        <div className="px-6 pb-7 pt-2 text-left">
+          <div className="flex items-center justify-between gap-3">
+            {eyebrow(`${draft.type} Invitation`)}
+            <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full font-serif text-sm font-bold" style={{ background: palette.deep, color: "#fff8e6" }}>{initials}</span>
+          </div>
+          <h3 className="card-text-wrap mt-2 text-3xl font-semibold leading-tight" style={{ color: ink }}>{draft.title || "Your names here"}</h3>
+          {draft.subtitle ? <p className="card-text-wrap mt-1 text-base italic" style={{ color: ink, opacity: 0.9 }}>{draft.subtitle}</p> : null}
+          <p className="card-text-wrap mt-3 text-sm leading-relaxed" style={{ color: ink, opacity: 0.96 }}>{draft.wording}</p>
+          <dl className="simple-details mt-5" style={{ borderColor: `${accent}88` }}>
+            {dateLine ? (<div><dt style={{ color: palette.deep }}>When</dt><dd style={{ color: ink }}>{dateLine}</dd></div>) : null}
+            {draft.venue ? (<div><dt style={{ color: palette.deep }}>Where</dt><dd style={{ color: ink }}>{draft.venue}</dd></div>) : null}
+            <div><dt style={{ color: palette.deep }}>Guest</dt><dd style={{ color: ink }}>{guestLine}</dd></div>
+          </dl>
+          <div className="mt-5 flex flex-wrap gap-2" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>
+            <span className="rounded-full px-4 py-2 text-xs font-bold" style={{ background: palette.deep, color: "#fff8e6" }}>RSVP below</span>
+            {draft.date ? <span className="rounded-full border px-4 py-2 text-xs font-bold" style={{ borderColor: accent, color: ink }}>Add to Calendar below</span> : null}
+          </div>
         </div>
       </div>
     );
   } else if (category === "photo") {
     body = (
-      <div className="photo-full-body">
-        <div className="photo-hero-band" style={{ background: draft.photo ? undefined : `radial-gradient(80% 90% at 50% 10%, ${accent}55, transparent 60%), linear-gradient(160deg, ${palette.mid}, ${palette.deep} 75%)` }}>
+      <div className={`photo-full-body photo-${motif}`}>
+        <div className="photo-hero-band" style={{ background: draft.photo ? undefined : `linear-gradient(160deg, ${palette.mid}, ${palette.deep} 80%)` }}>
           {draft.photo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={draft.photo} alt={`Photo on the card for ${draft.title || "the occasion"}`} loading="lazy" decoding="async" className="photo-hero-img" />
           ) : (
-            <div aria-hidden className="photo-hero-placeholder">
-              <span className="font-serif">{initial}</span>
-              <small>Add your photo in the Studio</small>
-            </div>
+            <>
+              <div className="photo-hero-art" aria-hidden>{art}</div>
+              <p className="photo-hero-cta" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>
+                <span aria-hidden>▣</span> Add your photo in the Studio
+              </p>
+            </>
           )}
           <span aria-hidden className="photo-hero-shade" />
-          <p className="photo-hero-eyebrow" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>{draft.subtitle || draft.type}</p>
         </div>
-        <div className="photo-overlap px-6 pb-8" style={{ background: palette.dark ? palette.paper : "#fffdf4" }}>
-          <h3 className="card-text-wrap text-3xl font-semibold leading-tight" style={{ color: ink }}>{draft.title || "Your names here"}</h3>
+        <div className="photo-overlap px-6 pb-8" style={{ background: palette.dark ? `linear-gradient(180deg, ${palette.paper}, ${palette.deep})` : "#fffdf4" }}>
+          {eyebrow(draft.subtitle || draft.type)}
+          <h3 className="card-text-wrap mt-1 text-3xl font-semibold leading-tight" style={{ color: ink }}>{draft.title || "Your names here"}</h3>
+          <p className="card-text-wrap mt-1 text-sm italic" style={{ color: ink, opacity: 0.9 }}>{guestLine}</p>
           {ornament}
-          <p className="card-text-wrap mx-auto max-w-sm text-sm leading-relaxed" style={{ color: palette.dark ? palette.ink : undefined, opacity: palette.dark ? 0.9 : undefined }}>{draft.wording}</p>
-          {dateLine ? <p className="mt-4 text-base font-semibold" style={{ color: ink }}>{dateLine}</p> : null}
-          {draft.venue ? <p className="card-text-wrap mt-1 text-sm" style={{ color: ink, opacity: 0.8 }}>{draft.venue}</p> : null}
+          {wording}
+          {whenWhere}
         </div>
       </div>
     );
   } else if (category === "business") {
-    body = (
-      <div className="text-left">
-        <div className="business-band px-6 py-6" style={{ background: `linear-gradient(135deg, ${palette.deep}, ${palette.mid})` }}>
-          <div className="flex items-center gap-4">
-            {draft.photo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={draft.photo} alt={`Logo for ${draft.title || "the business"}`} width={72} height={72} loading="lazy" decoding="async" className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-2xl object-cover" style={{ boxShadow: `0 0 0 2px ${accent}` }} />
-            ) : (
-              <span aria-hidden className="grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-2xl font-serif text-3xl" style={{ background: `radial-gradient(circle at 35% 30%, ${accent}dd, ${accent} 65%, ${palette.deep})`, color: "#fff8e6", boxShadow: "inset 0 0 0 2px rgba(255,248,230,.55)" }}>{initial}</span>
-            )}
-            <div className="min-w-0">
-              <p className="text-[0.62rem] font-bold uppercase tracking-[0.28em]" style={{ color: accent, fontFamily: "Inter, system-ui, sans-serif" }}>{draft.type}</p>
-              <h3 className="card-text-wrap mt-1 text-2xl font-semibold leading-tight text-[#fff8e6]">{draft.title || "Your Business Name"}</h3>
-              {draft.subtitle ? <p className="card-text-wrap mt-0.5 text-sm italic text-[#fff8e6]/85">{draft.subtitle}</p> : null}
-            </div>
-          </div>
-        </div>
-        <div className="px-6 py-5">
-          <p className="card-text-wrap text-sm leading-relaxed" style={{ color: palette.dark ? palette.ink : undefined, opacity: palette.dark ? 0.92 : undefined }}>{draft.wording}</p>
-          <div className="mt-4 flex flex-wrap gap-2" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>
-            {["Services", "Location", "Contact"].map((chip) => (
-              <span key={chip} className="rounded-full border px-3.5 py-1.5 text-xs font-bold" style={{ borderColor: `${accent}99`, color: ink }}>{chip}</span>
-            ))}
-          </div>
-        </div>
-        <div className="business-strip px-6 py-3.5" style={{ background: `${accent}26`, borderTop: `1px solid ${accent}66`, fontFamily: "Inter, system-ui, sans-serif" }}>
-          <p className="card-text-wrap text-xs font-semibold" style={{ color: ink }}>{draft.venue || "Your address here"}{dateLine ? ` · ${dateLine}` : ""}</p>
-        </div>
+    const logo = draft.photo ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={draft.photo} alt={`Logo for ${draft.title || "the business"}`} width={72} height={72} loading="lazy" decoding="async" className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-2xl object-cover" style={{ boxShadow: `0 0 0 2px ${accent}` }} />
+    ) : (
+      <span aria-hidden className="grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-2xl font-serif text-2xl font-bold" style={{ background: `radial-gradient(circle at 35% 30%, ${accent}dd, ${accent} 65%, ${palette.deep})`, color: "#fff8e6", boxShadow: "inset 0 0 0 2px rgba(255,248,230,.55)" }}>{initials}</span>
+    );
+    const chips = (
+      <div className="mt-4 flex flex-wrap gap-2" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>
+        {["Services", "Location", "Contact"].map((chip) => (
+          <span key={chip} className="rounded-full border px-3.5 py-1.5 text-xs font-bold" style={{ borderColor: `${accent}aa`, color: ink }}>{chip}</span>
+        ))}
       </div>
     );
+    if (motif === "business-center") {
+      body = (
+        <div className="business-center-body px-6 pb-0 pt-6 text-center">
+          <div className="business-art">{art}</div>
+          <div className="-mt-10 flex justify-center">{logo}</div>
+          <p className="mt-3 text-[0.62rem] font-bold uppercase tracking-[0.28em]" style={{ color: palette.dark ? accent : palette.deep, fontFamily: "Inter, system-ui, sans-serif" }}>{draft.type}</p>
+          <h3 className="business-title mt-1 text-[1.7rem] font-semibold leading-tight" style={{ color: ink }}>{draft.title || "Your Business Name"}</h3>
+          {draft.subtitle ? <p className="card-text-wrap mt-0.5 text-sm italic" style={{ color: ink, opacity: 0.9 }}>{draft.subtitle}</p> : null}
+          <p className="card-text-wrap mx-auto mt-3 max-w-sm text-sm leading-relaxed" style={{ color: ink, opacity: 0.96 }}>{draft.wording}</p>
+          <div className="flex justify-center">{chips}</div>
+          <div className="business-strip -mx-6 mt-5 px-6 py-3.5" style={{ background: `${accent}2b`, borderTop: `1px solid ${accent}77`, fontFamily: "Inter, system-ui, sans-serif" }}>
+            <p className="card-text-wrap text-xs font-bold" style={{ color: ink }}>{draft.venue || "Your address here"}{dateLine ? ` · ${dateLine}` : ""}</p>
+          </div>
+        </div>
+      );
+    } else if (motif === "business-menu") {
+      body = (
+        <div className="business-menu-body px-6 py-6 text-center">
+          <div className="business-menu-frame" style={{ borderColor: accent }}>
+            <div className="business-art">{art}</div>
+            <p className="text-[0.62rem] font-bold uppercase tracking-[0.3em]" style={{ color: accent, fontFamily: "Inter, system-ui, sans-serif" }}>{draft.type}</p>
+            <h3 className="business-title mt-1 text-[1.8rem] font-semibold leading-tight" style={{ color: ink }}>{draft.title || "Your Business Name"}</h3>
+            {draft.subtitle ? <p className="card-text-wrap mt-0.5 text-sm italic" style={{ color: ink, opacity: 0.92 }}>{draft.subtitle}</p> : null}
+            {ornament}
+            <p className="card-text-wrap mx-auto max-w-sm text-sm leading-relaxed" style={{ color: ink, opacity: 0.96 }}>{draft.wording}</p>
+            <div className="flex justify-center">{chips}</div>
+            <p className="card-text-wrap mt-4 text-xs font-bold" style={{ color: ink, fontFamily: "Inter, system-ui, sans-serif" }}>{draft.venue || "Your address here"}{dateLine ? ` · ${dateLine}` : ""}</p>
+          </div>
+        </div>
+      );
+    } else {
+      body = (
+        <div className="text-left">
+          <div className="business-band" style={{ background: `linear-gradient(135deg, ${palette.deep}, ${palette.mid})` }}>
+            <div className="business-art business-art-split">{art}</div>
+            <div className="relative flex items-center gap-4 px-6 pb-6 pt-1">
+              {logo}
+              <div className="min-w-0">
+                <p className="text-[0.62rem] font-bold uppercase tracking-[0.28em]" style={{ color: accent, fontFamily: "Inter, system-ui, sans-serif" }}>{draft.type}</p>
+                <h3 className="business-title mt-1 text-2xl font-semibold leading-tight text-[#fff8e6]">{draft.title || "Your Business Name"}</h3>
+                {draft.subtitle ? <p className="card-text-wrap mt-0.5 text-sm italic text-[#fff8e6]/90">{draft.subtitle}</p> : null}
+              </div>
+            </div>
+          </div>
+          <div className="px-6 py-5">
+            <p className="card-text-wrap text-sm leading-relaxed" style={{ color: ink, opacity: 0.96 }}>{draft.wording}</p>
+            {chips}
+          </div>
+          <div className="business-strip px-6 py-3.5" style={{ background: `${accent}2b`, borderTop: `1px solid ${accent}77`, fontFamily: "Inter, system-ui, sans-serif" }}>
+            <p className="card-text-wrap text-xs font-bold" style={{ color: ink }}>{draft.venue || "Your address here"}{dateLine ? ` · ${dateLine}` : ""}</p>
+          </div>
+        </div>
+      );
+    }
   } else {
     body = (
-      <div className="arch-content relative px-6 pb-8 pt-10" style={{ background: `radial-gradient(60% 40% at 50% 22%, ${palette.mid}33, transparent 70%)` }}>
-        <span className="leaf" style={{ top: "4%", left: "12%", transform: "rotate(-38deg)" }} />
-        <span className="leaf" style={{ top: "2%", left: "30%", transform: "rotate(-14deg)" }} />
-        <span className="leaf" style={{ top: "2%", right: "30%", transform: "rotate(14deg)" }} />
-        <span className="leaf" style={{ top: "4%", right: "12%", transform: "rotate(38deg)" }} />
-        <p className="card-eyebrow font-semibold uppercase" style={{ color: accent, fontFamily: "Inter, system-ui, sans-serif" }}>{draft.type}</p>
-        {draft.photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={draft.photo} alt={`Photo on the card for ${draft.title || "the occasion"}`} width={112} height={112} loading="lazy" decoding="async" className="mx-auto mt-4 h-28 w-28 rounded-full object-cover" style={{ boxShadow: `0 0 0 3px ${palette.paper}, 0 0 0 5px ${accent}` }} />
-        ) : <div className="mt-4">{monogram()}</div>}
-        <p className="card-text-wrap mt-4 text-sm italic" style={{ color: ink }}>{draft.guest || "Dear Guest"}</p>
+      <div className={`arch-content moving-${motif} relative px-6 pb-8`}>
+        <div className="moving-art" aria-hidden>{art}</div>
+        {eyebrow(draft.subtitle || draft.type)}
+        <div className="mt-3">{photoCircle ?? monogram()}</div>
+        <p className="card-text-wrap mt-3 text-sm italic" style={{ color: ink, opacity: 0.92 }}>{guestLine}</p>
         <h3 className="card-text-wrap mt-1 text-3xl font-semibold leading-tight" style={{ color: ink }}>{draft.title || "Your names here"}</h3>
-        {draft.subtitle ? <p className="card-text-wrap mt-1 text-sm italic" style={{ color: ink }}>{draft.subtitle}</p> : null}
         {ornament}
-        <p className="card-text-wrap mx-auto max-w-sm text-sm leading-relaxed" style={{ color: palette.dark ? palette.ink : undefined, opacity: palette.dark ? 0.88 : undefined }}>{draft.wording}</p>
-        {dateLine ? <p className="mt-4 text-base font-semibold" style={{ color: ink }}>{dateLine}</p> : null}
-        {draft.venue ? <p className="card-text-wrap mt-1 text-sm" style={{ color: ink, opacity: 0.75 }}>{draft.venue}</p> : null}
-        <p className="mt-5 text-[0.62rem] uppercase tracking-[0.3em]" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>{draft.scene} · CardiGraphy</p>
+        {wording}
+        {whenWhere}
+        <p className="mt-5 text-[0.62rem] font-bold uppercase tracking-[0.3em]" style={{ fontFamily: "Inter, system-ui, sans-serif", color: palette.dark ? accent : palette.deep }}>{draft.scene} · CardiGraphy</p>
       </div>
     );
   }
 
   return (
     <div
-      className={`card-preview category-${category} layout-${draft.layout ?? "arch"} mx-auto w-full ${category === "simple" || category === "business" ? "text-left" : "text-center"}`}
+      className={`card-preview category-${category} layout-${draft.layout ?? "arch"} motif-card-${motif} ${isPortrait ? "card-portrait" : ""} mx-auto w-full ${category === "simple" || category === "business" ? "text-left" : "text-center"}`}
       data-dark={palette.dark ? "true" : undefined}
       data-category={category}
+      data-motif={motif}
       aria-label={`${categoryById(category).name} preview`}
       onPointerMove={handlePointer}
       onPointerLeave={resetPointer}
       style={{
-        maxWidth: wide ? 560 : 340,
+        maxWidth: isPortrait ? (wide ? 460 : 330) : wide ? 560 : 340,
         borderRadius: radius,
         background: paperBg,
-        boxShadow: `calc(var(--tilt-y-num, 0) * -1.2px) calc(28px + var(--tilt-x-num, 0) * 1px) 48px -16px rgba(47,51,36,0.55), 1px 1px 0 #e8dcbc, 2px 2px 0 #e0d0a8, 3px 3px 0 #d5c193, 4px 4px 0 #c9b07e, inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px ${accent}88, inset 0 0 0 7px ${palette.paper}, inset 0 0 0 8px ${accent}55, inset 0 0 34px ${accent}22`,
+        boxShadow: `calc(var(--tilt-y-num, 0) * -1.2px) calc(28px + var(--tilt-x-num, 0) * 1px) 48px -16px rgba(20,24,16,0.55), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 0 0 1px ${accent}99, inset 0 0 0 7px ${palette.dark ? "rgba(255,248,230,.14)" : palette.paper}, inset 0 0 0 8px ${accent}66`,
         fontFamily: draft.font,
       }}
     >
