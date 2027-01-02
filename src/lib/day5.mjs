@@ -197,7 +197,20 @@ const OPENING_HINTS = [
   ["classic-envelope", ["classic envelope", "envelope opening", "lifafa"]],
 ];
 
+const CATEGORY_HINTS = [
+  ["simple", ["simple invitation", "simple invite", "sada dawat", "clean invitation", "whatsapp invitation"]],
+  ["static", ["static card", "static", "printable", "flat card", "no animation", "bina animation"]],
+  ["photo", ["photo card", "photo invitation", "tasveer wala", "with our photo", "family photo"]],
+  ["business", ["business card", "logo card", "visiting card", "dukaan ka card", "shop card"]],
+  ["moving", ["moving card", "3d card", "animated card", "envelope card", "lifafa wala"]],
+];
+
 const LAYOUT_HINTS = [
+  ["ornate-portrait", ["ornate portrait", "ornate border", "portrait card", "layered border"]],
+  ["minimal-serif", ["minimal serif", "ivory card", "quiet card"]],
+  ["simple-list", ["simple list", "details list"]],
+  ["photo-full", ["full bleed photo", "photo full", "full photo"]],
+  ["business-split", ["business split", "logo band"]],
   ["royal-frame", ["royal frame", "ornate frame", "frame layout", "rectangular"]],
   ["minimal-modern", ["minimal", "modern layout", "clean layout", "simple layout"]],
   ["photo-hero", ["photo hero", "photo layout", "big photo", "photo on top"]],
@@ -330,6 +343,10 @@ export function parsePrompt(prompt) {
     words.some((w) => lower.includes(w)),
   );
   if (music) understood.push("Music choice noted");
+  const category = CATEGORY_HINTS.find(([, words]) =>
+    words.some((w) => lower.includes(w)),
+  );
+  if (category) understood.push(`Card category: ${category[0]}`);
   const opening = OPENING_HINTS.find(([, words]) =>
     words.some((w) => lower.includes(w)),
   );
@@ -349,6 +366,7 @@ export function parsePrompt(prompt) {
     time,
     venue,
     paletteName: palette?.[0] ?? "",
+    category: category?.[0] ?? "",
     opening: opening?.[0] ?? "",
     layout: layout?.[0] ?? "",
     scene: scene?.[0] ?? "",
@@ -419,6 +437,13 @@ export function refinePrompt(prompt) {
   if (music) {
     patch.musicChoice = music[0];
     understood.push("Music changed");
+  }
+  const category = CATEGORY_HINTS.find(([, words]) =>
+    words.some((w) => lower.includes(w)),
+  );
+  if (category) {
+    patch.category = category[0];
+    understood.push(`Card category changed to ${category[0]}`);
   }
   const opening = OPENING_HINTS.find(([, words]) =>
     words.some((w) => lower.includes(w)),

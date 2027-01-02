@@ -3,6 +3,7 @@ import type { CardDraft } from "./templates";
 export interface ShareCard {
   v: number;
   templateId: string;
+  category: string;
   type: string;
   title: string;
   subtitle: string;
@@ -33,6 +34,7 @@ export interface CardEvent {
 export const SHARE_VERSION: number;
 export const OPENING_IDS: string[];
 export const LAYOUT_IDS: string[];
+export const CATEGORY_IDS: string[];
 export function shareableCard(draft: Partial<CardDraft>): ShareCard;
 export function encodeCard(draft: Partial<CardDraft>): string;
 export function decodeCard(encoded: string | null | undefined): ShareCard | null;

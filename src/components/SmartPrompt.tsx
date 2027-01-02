@@ -152,8 +152,9 @@ export default function SmartPrompt() {
       paletteName: palette.name,
       accent: palette.accent,
       scene: parsed.scene || base.scene,
+      category: (parsed.category || base.category) as CardDraft["category"],
+      layout: (parsed.category === "static" && !parsed.layout ? "ornate-portrait" : parsed.category === "simple" && !parsed.layout ? "simple-list" : parsed.category === "photo" && !parsed.layout ? "photo-full" : parsed.category === "business" && !parsed.layout ? "business-split" : parsed.layout || base.layout) as CardDraft["layout"],
       opening: (parsed.opening || base.opening) as CardDraft["opening"],
-      layout: (parsed.layout || base.layout) as CardDraft["layout"],
       musicChoice: parsed.musicChoice || base.musicChoice,
       updatedAt: Date.now(),
     };
@@ -208,6 +209,7 @@ export default function SmartPrompt() {
       ...(patch.time ? { time: patch.time } : {}),
       ...(patch.venue ? { venue: patch.venue } : {}),
       ...(patch.scene ? { scene: patch.scene } : {}),
+      ...(patch.category ? { category: patch.category as CardDraft["category"], layout: (patch.layout || (patch.category === "static" ? "ornate-portrait" : patch.category === "simple" ? "simple-list" : patch.category === "photo" ? "photo-full" : patch.category === "business" ? "business-split" : current.layout)) as CardDraft["layout"] } : {}),
       ...(patch.opening ? { opening: patch.opening as CardDraft["opening"] } : {}),
       ...(patch.layout ? { layout: patch.layout as CardDraft["layout"] } : {}),
       ...(patch.musicChoice ? { musicChoice: patch.musicChoice } : {}),

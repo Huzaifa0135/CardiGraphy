@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import TemplateGallery from "@/components/TemplateGallery";
 
 export const metadata: Metadata = {
   title: "Templates — CardiGraphy",
   description:
-    "3D motion card templates for any card type: wedding, birthday, Eid, greeting, business/logo and Mehndi.",
+    "Card templates in five categories: moving 3D cards, static cards, simple invitations, photo cards and business/logo cards.",
 };
 
 export default function TemplatesPage() {
@@ -23,18 +24,18 @@ export default function TemplatesPage() {
 
       <section className="mx-auto w-full max-w-6xl px-4 sm:px-5 pb-16 pt-4">
         <p className="text-center text-xs font-semibold uppercase tracking-[0.35em] text-gold-deep">
-          Templates for any card type
+          Card categories & templates
         </p>
         <h1 className="mx-auto mt-3 max-w-2xl text-center font-serif text-[clamp(1.7rem,6.5vw,2.25rem)] leading-[1.15] text-sage-deep">
           Pick a design, make it yours
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-center text-sm text-ink/70">
-          Every template opens like a real card — sealed envelope, tap
-          anywhere, arch card rising with petals and soft music. Choose one
-          and edit it in the studio.
+          Moving cards open like a real card from a sealed envelope.
+          Static, simple invitation, photo and business cards open
+          directly in their own rich designs. Choose one and edit it.
         </p>
         <div className="mt-10">
-          <TemplateGallery />
+          <Suspense fallback={<p className="text-center text-sm text-ink/70">Loading templates…</p>}><TemplateGallery /></Suspense>
         </div>
       </section>
 

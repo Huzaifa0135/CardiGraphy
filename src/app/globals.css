@@ -2713,3 +2713,68 @@ main section:not(:first-of-type){content-visibility:auto;contain-intrinsic-size:
 @media (prefers-reduced-motion:reduce){
   .envelope.is-open .seal-half-l,.envelope.is-open .seal-half-r{animation:none;opacity:0;visibility:hidden}}
 .lite-mode .envelope.is-open .seal-half-l,.lite-mode .envelope.is-open .seal-half-r{animation:none;opacity:0;visibility:hidden}
+
+/* =====================================================================
+   CARD CATEGORIES (2027-01-03): moving / static / simple / photo /
+   business. Richer card structures within sage/ivory/gold + palettes.
+   Site colour direction (A/B/C) untouched; opening v18 untouched.
+   ===================================================================== */
+.card-preview{position:relative;overflow:hidden}
+.card-ornament{display:flex;align-items:center;justify-content:center;gap:.45rem;margin:1rem auto}
+.card-ornament .orn-line{height:1px;width:3.2rem;background:linear-gradient(90deg,transparent,currentColor,transparent)}
+.card-ornament .orn-diamond{width:.5rem;height:.5rem;transform:rotate(45deg);background:currentColor;flex:none}
+.card-ornament .orn-dot{width:.3rem;height:.3rem;border-radius:999px;background:currentColor;flex:none}
+/* Static: layered ornate frame + corner ornaments */
+.category-static .static-frame{margin:.65rem;border:1px solid rgba(185,138,47,.55);outline:1px solid rgba(185,138,47,.35);outline-offset:5px;border-radius:6px;min-height:26rem;display:flex;flex-direction:column;justify-content:center}
+.category-static .corner{position:absolute;width:1.6rem;height:1.6rem;border:0 solid;opacity:.9}
+.category-static .corner-tl{top:.45rem;left:.45rem;border-top-width:2px;border-left-width:2px;border-top-left-radius:6px}
+.category-static .corner-tr{top:.45rem;right:.45rem;border-top-width:2px;border-right-width:2px;border-top-right-radius:6px}
+.category-static .corner-bl{bottom:.45rem;left:.45rem;border-bottom-width:2px;border-left-width:2px;border-bottom-left-radius:6px}
+.category-static .corner-br{bottom:.45rem;right:.45rem;border-bottom-width:2px;border-right-width:2px;border-bottom-right-radius:6px}
+.layout-minimal-serif .static-frame{outline:none;border-color:rgba(185,138,47,.35)}
+/* Simple invitation details list */
+.simple-details{border-top:1px solid;border-bottom:1px solid}
+.simple-details>div{display:flex;justify-content:space-between;gap:1rem;padding:.65rem 0;border-bottom:1px dashed rgba(185,138,47,.35)}
+.simple-details>div:last-child{border-bottom:none}
+.simple-details dt{font-family:Inter,system-ui,sans-serif;font-size:.68rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;padding-top:.2rem;flex:none}
+.simple-details dd{font-size:.95rem;font-weight:600;text-align:right;overflow-wrap:anywhere}
+/* Photo full-bleed */
+.photo-hero-band{position:relative;min-height:13.5rem;display:grid;place-items:center;overflow:hidden}
+.photo-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-hero-shade{position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(180deg,transparent,rgba(20,24,16,.55))}
+.photo-hero-eyebrow{position:absolute;left:1.25rem;bottom:2.6rem;z-index:2;color:#fff8e6;font-size:.68rem;font-weight:800;letter-spacing:.28em;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.photo-hero-placeholder{display:grid;place-items:center;gap:.35rem;color:#fff8e6;text-align:center;padding:2rem}
+.photo-hero-placeholder span{font-size:4.5rem;line-height:1;text-shadow:0 14px 30px rgba(0,0,0,.35)}
+.photo-hero-placeholder small{font-family:Inter,system-ui,sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;opacity:.9}
+.photo-overlap{position:relative;z-index:2;margin:-1.6rem 1rem 1rem;border-radius:20px;padding-top:1.4rem;box-shadow:0 22px 40px -22px rgba(47,51,36,.65),inset 0 0 0 1px rgba(185,138,47,.4)}
+/* Business */
+.business-band{position:relative}
+.business-band::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,transparent,rgba(217,180,91,.95),transparent)}
+/* Category tabs / badges / home cards */
+.category-badge{display:inline-flex;align-items:center;gap:.35rem;border-radius:999px;padding:.28rem .7rem;font-family:Inter,system-ui,sans-serif;font-size:.65rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.category-badge-moving{background:#55663f;color:#fff8e6}
+.category-badge-static{background:#7a4453;color:#fff8e6}
+.category-badge-simple{background:#1f4d4a;color:#fff8e6}
+.category-badge-photo{background:#7c3f21;color:#fff8e6}
+.category-badge-business{background:#23283d;color:#f3d98b}
+.category-home-card{position:relative;overflow:hidden}
+.category-home-card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#7d8f69,#b98a2f,#7d8f69)}
+/* Picker minis for new layouts */
+.layout-mini-ornate-portrait i:nth-child(1){inset:12% 22%;border:2px solid #b98a2f;border-radius:4px}
+.layout-mini-minimal-serif i:nth-child(1){inset:18% 18% auto;height:2px;background:#b98a2f}
+.layout-mini-simple-list i:nth-child(1){inset:22% 16% auto;height:3px;background:#55663f}
+.layout-mini-simple-list i:nth-child(2){inset:42% 16% auto;height:3px;background:#b98a2f}
+.layout-mini-simple-list i:nth-child(3){inset:62% 16% auto;height:3px;background:#7d8f69}
+.layout-mini-photo-full i:nth-child(1){inset:0 0 42%;background:linear-gradient(160deg,#b07a8a,#7a4453);border-radius:10px 10px 0 0}
+.layout-mini-business-split i:nth-child(1){inset:0 0 55%;background:#23283d;border-radius:10px 10px 0 0}
+.layout-mini-business-split i:nth-child(2){inset:auto 14% 16%;height:3px;background:#b98a2f}
+/* Guest category pages */
+.guest-category{animation:guest-card-in .7s cubic-bezier(.3,.7,.3,1) both}
+@keyframes guest-card-in{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.lite-mode .guest-category{animation:none}
+@media (prefers-reduced-motion:reduce){.guest-category{animation:none}}
+.layout-ornate-portrait{border-radius:10px}
+.layout-minimal-serif{border-radius:8px}
+.layout-simple-list{border-radius:22px}
+.layout-photo-full{border-radius:26px}
+.layout-business-split{border-radius:18px;text-align:left}

@@ -11,16 +11,18 @@
 export const SHARE_VERSION = 1;
 
 const TEXT_FIELDS = [
-  "templateId", "type", "title", "subtitle", "wording", "date", "time",
+  "templateId", "category", "type", "title", "subtitle", "wording", "date", "time",
   "venue", "guest", "guestName", "story", "events", "scene", "opening", "layout", "font", "paletteName",
   "accent", "musicChoice",
 ];
 
 const BUILT_IN_TUNE_IDS = ["soft-piano", "garden-bells", "happy-day"];
 export const OPENING_IDS = ["classic-envelope", "royal-doors", "arch-reveal", "lantern-glow", "balloon-rise", "rose-unfold"];
-export const LAYOUT_IDS = ["arch", "royal-frame", "minimal-modern", "photo-hero", "split"];
-/** Old links (no opening/layout) default to classic envelope + arch. */
+export const LAYOUT_IDS = ["arch", "royal-frame", "minimal-modern", "photo-hero", "split", "ornate-portrait", "minimal-serif", "simple-list", "photo-full", "business-split"];
+export const CATEGORY_IDS = ["moving", "static", "simple", "photo", "business"];
+/** Old links (no category/opening/layout) default to moving + classic envelope + arch. */
 function normalizeStyle(card) {
+  if (!CATEGORY_IDS.includes(card.category)) card.category = "moving";
   if (!OPENING_IDS.includes(card.opening)) card.opening = "classic-envelope";
   if (!LAYOUT_IDS.includes(card.layout)) card.layout = "arch";
   return card;
